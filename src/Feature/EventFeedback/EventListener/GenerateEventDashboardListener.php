@@ -16,7 +16,6 @@ namespace Markocupic\SacEventToolBundle\Feature\EventFeedback\EventListener;
 
 use Contao\BackendUser;
 use Markocupic\SacEventToolBundle\Event\GenerateEventDashboardEvent;
-use Markocupic\SacEventToolBundle\Model\EventFeedbackModel;
 use Markocupic\SacEventToolBundle\Security\Voter\CalendarEventsVoter;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -38,10 +37,6 @@ readonly class GenerateEventDashboardListener
     public function __invoke(GenerateEventDashboardEvent $event): void
     {
         $calEvent = $event->getCalendarEvent();
-
-        if (null === EventFeedbackModel::findByPid($calEvent->id)) {
-            return;
-        }
 
         $user = $this->security->getUser();
 
