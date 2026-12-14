@@ -3,135 +3,108 @@
 {# Get the event model #}
 {% set model = get_event_by_pk(id) %}
 
+{% set event_state = get_event_data(model, 'eventState')|default('') %}
+{# Registration is only possible when the event is open or the waiting list is open #}
+{% set is_registration_open = event_state in ['event_status_1', 'event_status_8'] %}
+{% set has_seat_limit = get_event_data(model, 'addMinAndMaxMembers') and get_event_data(model, 'maxMembers')|default(0) > 0 %}
+{% set journey_alias = get_event_data(model, 'journeyAlias') %}
+
+{% set is_with_mountainguide_offer = constant('\\Markocupic\\SacEventToolBundle\\Config\\EventMountainGuide::WITH_MOUNTAIN_GUIDE_OFFER') == get_event_data(model, 'mountainguide') %}
+{% set is_with_mountainguide = constant('\\Markocupic\\SacEventToolBundle\\Config\\EventMountainGuide::WITH_MOUNTAIN_GUIDE') == get_event_data(model, 'mountainguide') %}
+
 <!-- indexer::stop -->
 <p class="back m-0"><a href="javascript:history.go(-1)" title="Zurück">Zurück</a></p>
 <!-- indexer::continue -->
 
-<div class="event event-detailview layout_full block{{ get_event_data(model, 'class') }}">
-    <h1 class="content-headline mt-0 mt-md-3">{{ get_event_data(model, 'title') }}</h1>
+<article class="event event-detailview course-detail layout_full block{{ get_event_data(model, 'class') }}">
 
-    {# begin first row #}
-    <div class="row gx-3">
-        {# begin col left #}
-        <div class="col-md-6 col-lg-3 mb-3">
-            <div class="box-layout-transparent p-y-0 p-md-0">
-                <div class="teaser-image-course-detail">
-                    {% set image_src = get_event_data(model, 'eventImagePath')|raw ~ '?size=20&alt=' ~ get_event_data(model, 'title')|replace({'&': 'und','?': '','[&]': 'und','&amp;': 'und','=': '',})|escape %}
-                    {{ insert_tag('picture::'~image_src)|raw }}
-                </div>
-            </div>
+    {# begin hero image #}
+    <header class="course-detail__hero">
+        {% set image_src = get_event_data(model, 'eventImagePath')|raw ~ '?size=20&alt=' ~ get_event_data(model, 'title')|replace({'&': 'und','?': '','[&]': 'und','&amp;': 'und','=': '',})|escape %}
+        <div class="course-detail__hero-media">
+            {{ insert_tag('picture::'~image_src)|raw }}
         </div>
-        {# end col left #}
+        {% if not get_event_data(model, 'courseTypeLevel0Name') is empty and not get_event_data(model, 'courseTypeLevel1Name') is empty %}
+            <!-- indexer::stop -->
+            <span class="course-detail__hero-badge">{{ get_event_data(model, 'courseTypeLevel0Name') }}: {{ get_event_data(model, 'courseTypeLevel1Name') }}</span>
+            <!-- indexer::continue -->
+        {% endif %}
+    </header>
+    {# end hero image #}
 
-        {# begin col right #}
-        <div class="col-md-6 col-lg-9 mt-3 mt-lg-0 mb-3">
-            <div class="box-layout-transparent">
-                {% if not get_event_data(model, 'teaser') is empty %}
-                    <div class="teaser event-detail">
-                        <p class="m-0 d-flex"><strong>{{ get_event_data(model, 'teaser')|nl2br }}</strong></p>
-                    </div>
-                {% endif %}
+    {# begin head #}
+    <div class="course-detail__head">
+        <!-- indexer::stop -->
+        <p class="course-detail__kicker">
+            Kurs-Nr. {{ get_event_data(model, 'courseId')|default('') }}
+            {% if not get_event_data(model, 'eventOrganizers') is empty %}<span class="course-detail__kicker-sep" aria-hidden="true">·</span>{{ get_event_data(model, 'eventOrganizers')|raw }}{% endif %}
+        </p>
+        <!-- indexer::continue -->
+
+        <h1 class="content-headline">{{ get_event_data(model, 'title') }}</h1>
+
+        <!-- indexer::stop -->
+        <ul class="course-detail__facts list-unstyled">
+            <li class="course-detail__fact">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                <span>
+                    <span class="visually-hidden">Kursdaten: </span>{{ get_event_data(model, 'eventPeriodLg')|raw }}
+                    {% if not get_event_data(model, 'eventDuration') is empty %}<small>({{ get_event_data(model, 'eventDuration') }})</small>{% endif %}
+                </span>
+            </li>
+            {% if not get_event_data(model, 'location') is empty %}
+                <li class="course-detail__fact">
+                    <i class="fa-regular fa-location-dot" aria-hidden="true"></i>
+                    <span><span class="visually-hidden">Ort: </span>{{ get_event_data(model, 'location') }}</span>
+                </li>
+            {% endif %}
+            {% if not get_event_data(model, 'courseLevelName') is empty %}
+                <li class="course-detail__fact">
+                    <i class="fa-regular fa-signal-bars" aria-hidden="true"></i>
+                    <span>Kursstufe {{ get_event_data(model, 'courseLevelName') }}</span>
+                </li>
+            {% endif %}
+            {% if is_with_mountainguide_offer or is_with_mountainguide %}
+                <li class="course-detail__fact">
+                    <i class="fa-regular fa-person-hiking" aria-hidden="true"></i>
+                    <span>{{ is_with_mountainguide_offer ? 'Bergführerangebot' : 'Mit Bergführer/in' }}</span>
+                </li>
+            {% endif %}
+        </ul>
+        <!-- indexer::continue -->
+
+        {% if not get_event_data(model, 'teaser') is empty %}
+            <p class="course-detail__lead">{{ get_event_data(model, 'teaser')|nl2br }}</p>
+        {% endif %}
+    </div>
+    {# end head #}
+
+    <div class="row g-4 course-detail__body">
+
+        {# begin booking card: on mobile directly after the lead, from lg on as sticky sidebar #}
+        <aside class="col-lg-5 col-xl-4 order-lg-2" aria-label="Preis und Anmeldung">
+            <div class="course-detail__booking">
 
                 <!-- indexer::stop -->
-                <div class="eventdate event-detail event-info-box icon-box-small">
-                    <h5>Kursdaten/Dauer</h5>
-                    <p>
-                        {{ get_event_data(model, 'eventPeriodLg')|raw }}
-                        {% if not get_event_data(model, 'eventDuration') is empty %}
-                            <small>({{ get_event_data(model, 'eventDuration') }})</small>
-                        {% endif %}
-                    </p>
-                </div>
-                <!-- indexer::continue -->
-                <!-- indexer::stop -->
-                <div class="organizers event-detail event-info-box icon-box-small">
-                    <h5>Organisierende Gruppe</h5>
-                    <div class="event-detail event-info-box organizer-logo mt-2 mb-1">
-                        {% set logos = get_event_data(model, 'eventOrganizerLogos') %}
-                        <ul class="row mb-0 g-1 list-unstyled">
-                            {% for logo in logos %}
-                                <li class="col-auto">{{ logo|raw }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    {% if not get_event_data(model, 'eventOrganizers') is empty %}
-                        <p><small>{{ get_event_data(model, 'eventOrganizers')|raw }}</small></p>
-                    {% else %}
-                        <p>Keine Gruppe ausgewählt</p>
-                    {% endif %}
-                </div>
-                <!-- indexer::continue -->
-
-                {% if not get_event_data(model, 'courseId') is empty %}
-                    <!-- indexer::stop -->
-                    <div class="courseId event-detail event-info-box icon-box-small">
-                        <h5>Kursnummer</h5>
-                        <p>{{ get_event_data(model, 'courseId') }}</p>
-                        {#
-                        <div class="mt-3">
-                            <img src="{{ getEventQrCode(model) }}">
-                        </div>
-                        #}
-                    </div>
-                    <!-- indexer::continue -->
-                {% endif %}
-
-                {% if not get_event_data(model, 'location') is empty %}
-                    <div class="location event-detail event-info-box icon-box-small">
-                        <h5>Veranstaltungsort/Ausgangspunkt</h5>
-                        <p>{{ get_event_data(model, 'location') }}</p>
-                    </div>
-                {% endif %}
-
-                {% if get_event_data(model, 'hasCoords') %}
-                    <!-- indexer::stop -->
-                    <div class="geo-location event-detail event-info-box icon-box-small">
-                        <h5>Karte</h5>
-
-                        <div class="swisstopo-location-map">
-                            <iframe src="{{ get_event_data(model, 'geoLinkUrl') }}" width="100%" height="100%" allow="geolocation"></iframe>
-                        </div>
-                    </div>
-                    <!-- indexer::continue -->
-                {% endif %}
-
-                {% set is_with_mountainguide_offer = constant('\\Markocupic\\SacEventToolBundle\\Config\\EventMountainGuide::WITH_MOUNTAIN_GUIDE_OFFER') == get_event_data(model, 'mountainguide') ? true : false %}
-                {% set is_with_mountainguide = constant('\\Markocupic\\SacEventToolBundle\\Config\\EventMountainGuide::WITH_MOUNTAIN_GUIDE') == get_event_data(model, 'mountainguide') ? true : false %}
-
-                <div class="price event-detail event-info-box icon-box-small">
-                    <h5>Leistungen/Preis</h5>
-
+                <section class="course-detail__booking-section">
+                    <h2 class="course-detail__booking-title">Preis und Leistungen</h2>
                     {% if is_with_mountainguide_offer %}
-                        <!-- indexer::stop -->
-                        <p class="pb-1"><strong>Mit Bergführer/in als Bergführerangebot</strong></p>
-                        <!-- indexer::continue -->
+                        <p><strong>Mit Bergführer/in als Bergführerangebot</strong></p>
+                    {% elseif is_with_mountainguide %}
+                        <p><strong>Mit Bergführer/in</strong></p>
                     {% endif %}
-
-                    {% if is_with_mountainguide %}
-                        <!-- indexer::stop -->
-                        <p class="pb-1"><strong>Mit Bergführer/in</strong></p>
-                        <!-- indexer::continue -->
-                    {% endif %}
-
                     {% if not get_event_data(model, 'leistungen') is empty %}
-                        <!-- indexer::stop -->
-                        <p class="pb-1">{{ get_event_data(model, 'leistungen')|nl2br }}</p>
-                        <!-- indexer::continue -->
+                        <p class="course-detail__price">{{ get_event_data(model, 'leistungen')|nl2br }}</p>
                     {% endif %}
 
-                    <!-- indexer::stop -->
                     {% if is_with_mountainguide_offer %}
                         {# Fetch the AVB SVB url from the first event organizer #}
                         {% set event_organizer_model = get_event_data(model, 'eventOrganizerModels') %}
                         {% set avb_svb_url = event_organizer_model[0].avbSvbUrl ?? '' %}
-                        <p>
-                            <a href="{{ avb_svb_url }}" target="_blank">AVB des Schweizer Bergführerverbandes</a>
-                        </p>
+                        <p class="small"><a href="{{ avb_svb_url }}" target="_blank">AVB des Schweizer Bergführerverbandes</a></p>
                     {% else %}
-                        <p>
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#courseAndTourRegulationsModal">
-                                Kurs- und Tourenreglement (Auszug)
-                            </a>
+                        <p class="small">
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#courseAndTourRegulationsModal">Kurs- und Tourenreglement (Auszug)</a>
                         </p>
                         {# AGB Modal #}
                         {{ render(controller(
@@ -140,222 +113,170 @@
                         )) }}
                         {# End AGB Modal #}
                     {% endif %}
-                    <!-- indexer::continue -->
-                </div>
-
-            </div>
-        </div>
-        {# end col right #}
-    </div>
-    {# end first row #}
-
-    {# begin second row #}
-    <div class="row gx-3">
-        {# begin col left #}
-        <div class="col-lg-6">
-            <div class="box-layout-white my-0 mt-3">
-                <div class="instructor event-detail event-info-box icon-box-small">
-                    <h5>Kursleitung</h5>
-                    <div class="mt-3">
-                        {% set contact_boxes = get_event_data(model, 'instructorContactBoxes?includeHidden=false') %}
-                        {% if contact_boxes %}
-                            {{ contact_boxes|raw }}
-                        {% else %}
-                            <!-- indexer::stop -->
-                            <p>Leiter/in wurde gelöscht.</p>
-                            <!-- indexer::continue -->
-                        {% endif %}
-                    </div>
-                </div>
-
-                {% if get_event_data(model, 'setRegistrationPeriod') %}
-                    <!-- indexer::stop -->
-                    <div class="booking-text event-detail event-info-box icon-box-small">
-                        <h5>Anmeldung möglich</h5>
-                        <p>Vom {{ get_event_data(model, 'registrationStartTimeWithOffsetFormatted') }} bis zum {{ get_event_data(model, 'registrationEndDateFormatted') }}</p>
-                    </div>
-                    <!-- indexer::continue -->
-                {% endif %}
+                </section>
 
                 {% if not get_event_data(model, 'bookingCounterAsText') is empty %}
-                    <!-- indexer::stop -->
-                    <div class="booking-counter event-detail event-info-box icon-box-small">
-                        <h5>Bestätigte Anmeldungen</h5>
-                        <p>{{ get_event_data(model, 'bookingCounterAsText') }}</p>
-                        {% if get_event_data(model, 'minMembers')|default(0) > 0 %}
-                            <p><small>Es sind min. {{ get_event_data(model, 'minMembers') }} Teilnehmende erforderlich.</small></p>
+                    <section class="course-detail__booking-section">
+                        <h2 class="course-detail__booking-title">Plätze</h2>
+                        {% if has_seat_limit %}
+                            {# Cast to numbers: get_event_data() returns strings for most fields #}
+                            {% set seats_taken = get_event_data(model, 'acceptedRegistrationsCount')|default(0) + 0 %}
+                            {% set seats_max = get_event_data(model, 'maxMembers')|default(0) + 0 %}
+                            {% set seats_percent = seats_max > 0 ? min(100, (seats_taken / seats_max * 100)|round) : 0 %}
+                            <div class="course-detail__seats-label">
+                                <span>{{ seats_taken }} von {{ seats_max }} belegt</span>
+                                <span class="course-detail__seats-free{% if seats_taken >= seats_max %} is-full{% endif %}">
+                                    {{ seats_taken >= seats_max ? 'ausgebucht' : 'noch ' ~ (seats_max - seats_taken) ~ ' frei' }}
+                                </span>
+                            </div>
+                            <div class="progress course-detail__seats-bar" role="progressbar" aria-label="Belegte Plätze" aria-valuenow="{{ seats_taken }}" aria-valuemin="0" aria-valuemax="{{ seats_max }}">
+                                <div class="progress-bar" style="width: {{ seats_percent }}%"></div>
+                            </div>
+                        {% else %}
+                            <p>{{ get_event_data(model, 'bookingCounterAsText') }}</p>
                         {% endif %}
-                    </div>
-                    <!-- indexer::continue -->
-                {% endif %}
-            </div>
-
-            {# Start Anmeldung #}
-            <div class="box-layout-white my-0 mt-3">
-                {% if get_event_data(model, 'eventState')|default %}
-                    <!-- indexer::stop -->
-                    <div class="eventdate event-detail event-info-box event-state-box d-flex flex-row align-items-start">
-                        <span class="event-state-icon d-inline-flex lh-sm">{{ get_event_data(model, 'eventStateIcon')|raw }}</span>
-                        <h5 class="event-state-label lh-sm">{{ get_event_data(model, 'eventStateLabel')|raw }}</h5>
-                    </div>
-                    <!-- indexer::continue -->
+                        {% if get_event_data(model, 'minMembers')|default(0) > 0 %}
+                            <p class="small text-body-secondary mt-1">Mindestens {{ get_event_data(model, 'minMembers') }} Teilnehmende erforderlich.</p>
+                        {% endif %}
+                    </section>
                 {% endif %}
 
-                <div class="booking-text event-detail event-info-box icon-box-small">
-                    <h5>Anmeldung</h5>
-                    <!-- indexer::stop -->
+                <section class="course-detail__booking-section">
+                    <h2 class="course-detail__booking-title">Anmeldung</h2>
+
+                    {% if event_state %}
+                        <div class="course-detail__state course-detail__state--{{ event_state }} event-state-box">
+                            <span class="event-state-icon">{{ get_event_data(model, 'eventStateIcon')|raw }}</span>
+                            <span class="event-state-label">{{ get_event_data(model, 'eventStateLabel')|raw }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if get_event_data(model, 'setRegistrationPeriod') %}
+                        <p>Anmeldung vom {{ get_event_data(model, 'registrationStartTimeWithOffsetFormatted') }} bis zum {{ get_event_data(model, 'registrationEndDateFormatted') }} möglich.</p>
+                    {% endif %}
+
                     <p>{% if get_event_data(model, 'disableOnlineRegistration') %}Keine {% endif %}Online-Anmeldung</p>
-                    <!-- indexer::continue -->
 
                     {% if not get_event_data(model, 'bookingDetails') is empty %}
-                        <!-- indexer::stop -->
                         <p>{{ get_event_data(model, 'bookingDetails')|nl2br }}</p>
-                        <!-- indexer::continue -->
                     {% endif %}
 
                     {% if get_event_data(model, 'generateMainInstructorContactDataFromDb?includeHidden=false') %}
-                        <!-- indexer::stop -->
-                        <p class="m-0">{{ get_event_data(model, 'mainInstructorContactDataFromDb?includeHidden=false')|raw }}</p>
-                        <!-- indexer::continue -->
+                        <p>{{ get_event_data(model, 'mainInstructorContactDataFromDb?includeHidden=false')|raw }}</p>
                     {% endif %}
 
-                    {# button bar #}
-                    <!-- indexer::stop -->
-                    <div class="overflow-hidden">
-                        <div class="overflow-x-scroll">
-                            <nav class="d-inline-flex flex-nowrap">
-                                {# Display the event subscribe button #}
-                                {% if not get_event_data(model, 'disableOnlineRegistration') %}
-                                    <div class="me-2 mt-3 mb-3">
-                                        {{ frontend_module(408) }}
-                                    </div>
-                                {% endif %}
-                                {# Display the like button for the current event #}
-                                <div class="d-inline me-2 mt-3 mb-3">
-                                    {% with {event_id: get_event_data(model, 'id'), is_favored: get_event_data(model, 'isFavoredEvent') } %}{{ block('favor_event_button_componenent') }}{% endwith %}
-                                </div>
-                                {# Display the download iCal button for the current event #}
-                                <div class="d-inline me-2 mt-3 mb-3">
-                                    <a href="{{ path('sac_event_tool_download_event_ical', {'eventId': get_event_data(model, 'id')}) }}" title="Event in Kalender importieren" class="btn btn-block btn-outline-primary text-nowrap">
-                                        <i class="fa-regular fa-calendar-plus"></i>&nbsp;iCal
-                                    </a>
-                                </div>
-                                {# Display the PDF download button for the current course (see docs/features/event-pdf-export.md) #}
-                                <div class="d-inline me-2 mt-3 mb-3">
-                                    {% if not has_logged_in_frontend_user() %}
-                                        {# Trigger the login modal window for not logged in users #}
-                                        <button class="btn btn-block btn-outline-primary text-nowrap" data-controller="sacptheme--frontend--bs-login-modal" data-action="click->sacptheme--frontend--bs-login-modal#open" data-sac-login-target="same-site" title="Kurs als PDF anzeigen">
-                                            <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
-                                        </button>
-                                    {% else %}
-                                        <a href="{{ path('sac_event_tool_download_event_pdf', {'eventId': get_event_data(model, 'id')}) }}" target="_blank" rel="noopener" title="Kurs als PDF anzeigen" class="btn btn-block btn-outline-primary text-nowrap">
-                                            <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
-                                        </a>
-                                    {% endif %}
-                                </div>
-                            </nav>
+                    <div class="course-detail__actions">
+                        {# Display the event subscribe button only if registration is possible #}
+                        {% if not get_event_data(model, 'disableOnlineRegistration') and is_registration_open %}
+                            <div class="course-detail__action-primary">
+                                {{ frontend_module(408) }}
+                            </div>
+                        {% endif %}
+                        <div class="course-detail__action-secondary">
+                            {# Display the like button for the current event #}
+                            {% with {event_id: get_event_data(model, 'id'), is_favored: get_event_data(model, 'isFavoredEvent') } %}{{ block('favor_event_button_componenent') }}{% endwith %}
+                            {# Display the download iCal button for the current event #}
+                            <a href="{{ path('sac_event_tool_download_event_ical', {'eventId': get_event_data(model, 'id')}) }}" title="Event in Kalender importieren" class="btn btn-outline-primary text-nowrap">
+                                <i class="fa-regular fa-calendar-plus"></i>&nbsp;iCal
+                            </a>
+                            {# Display the PDF download button for the current course (see docs/features/event-pdf-export.md) #}
+                            {% if not has_logged_in_frontend_user() %}
+                                {# Only for logged-in members: trigger the login modal window #}
+                                <button class="btn btn-outline-primary text-nowrap" data-controller="sacptheme--frontend--bs-login-modal" data-action="click->sacptheme--frontend--bs-login-modal#open" data-sac-login-target="same-site" title="Kurs als PDF anzeigen">
+                                    <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
+                                </button>
+                            {% else %}
+                                <a href="{{ path('sac_event_tool_download_event_pdf', {'eventId': get_event_data(model, 'id')}) }}" target="_blank" rel="noopener" title="Kurs als PDF anzeigen" class="btn btn-outline-primary text-nowrap">
+                                    <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
+                                </a>
+                            {% endif %}
                         </div>
                     </div>
-                    <!-- indexer::continue -->
-                    {# end button bar #}
-                </div>
+                </section>
 
                 {% if not get_event_data(model, 'disableOnlineRegistration') %}
-                    <!-- indexer::stop -->
-                    <div class="booking-text event-detail event-info-box icon-box-small">
-                        <h5>Abmeldung</h5>
+                    <section class="course-detail__booking-section">
+                        <h2 class="course-detail__booking-title">Abmeldung</h2>
                         {% if get_event_data(model, 'allowDeregistration') %}
-                            <p>Online-Abmeldung mit einer Frist von {{ get_event_data(model, 'deregistrationLimit') }} Tagen möglich.</p>
+                            <p>Online-Abmeldung bis {{ get_event_data(model, 'deregistrationLimit') }} Tage vor Kursbeginn möglich.</p>
                         {% else %}
                             <p>Keine Online-Abmeldung</p>
                         {% endif %}
-                        <p><small>Es können ggf. Stornierungsgebühren anfallen (siehe Leistungen/Preis).</small></p>
-                    </div>
-                    <!-- indexer::continue -->
+                        <p class="small text-body-secondary mt-1">Es können ggf. Stornierungsgebühren anfallen (siehe Preis und Leistungen).</p>
+                    </section>
                 {% endif %}
+                <!-- indexer::continue -->
             </div>
-            {# End Anmeldung #}
+        </aside>
+        {# end booking card #}
 
-        </div>
-        {# end col left #}
-
-        {# begin col right #}
-        <div class="col-lg-6">
-            <div class="box-layout-white my-0 mt-3">
-                {% if not get_event_data(model, 'courseTypeLevel0Name') is empty and not get_event_data(model, 'courseTypeLevel1Name') is empty %}
-                    <!-- indexer::stop -->
-                    <div class="courseType event-detail event-info-box icon-box-small">
-                        <h5>Kursart</h5>
-                        <p><strong>{{ get_event_data(model, 'courseTypeLevel0Name') }}: {{ get_event_data(model, 'courseTypeLevel1Name') }}</strong></p>
-                    </div>
-                    <!-- indexer::continue -->
-                {% endif %}
-
-                {% if not get_event_data(model, 'courseLevelName') is empty %}
-                    <!-- indexer::stop -->
-                    <div class="courseLevel event-detail event-info-box icon-box-small">
-                        <h5>Kursstufe</h5>
-                        <p>{{ get_event_data(model, 'courseLevelName') }}</p>
-                    </div>
-                    <!-- indexer::continue -->
-                {% endif %}
+        {# begin main content #}
+        <div class="col-lg-7 col-xl-8 order-lg-1">
+            <div class="course-detail__content">
 
                 {% if not get_event_data(model, 'issues') is empty %}
-                    <div class="topics event-detail event-info-box icon-box-small">
-                        <h5>Kursinhalte</h5>
+                    <section class="course-detail__section topics">
+                        <h2><i class="fa-regular fa-list-check" aria-hidden="true"></i>Kursinhalte</h2>
                         <p>{{ get_event_data(model, 'issues')|nl2br }}</p>
-                    </div>
+                    </section>
                 {% endif %}
 
                 {% if not get_event_data(model, 'terms') is empty %}
-                    <div class="terms event-detail event-info-box icon-box-small">
-                        <h5>Kursziele</h5>
+                    <section class="course-detail__section terms">
+                        <h2><i class="fa-regular fa-bullseye-arrow" aria-hidden="true"></i>Kursziele</h2>
                         <p>{{ get_event_data(model, 'terms')|nl2br }}</p>
-                    </div>
+                    </section>
                 {% endif %}
 
                 {% if not get_event_data(model, 'requirements') is empty %}
                     <!-- indexer::stop -->
-                    <div class="qualifications event-detail event-info-box icon-box-small">
-                        <h5>Voraussetzungen/Anforderungen</h5>
+                    <section class="course-detail__section qualifications">
+                        <h2><i class="fa-regular fa-clipboard-check" aria-hidden="true"></i>Voraussetzungen und Anforderungen</h2>
                         <p>{{ get_event_data(model, 'requirements')|nl2br }}</p>
-                    </div>
+                    </section>
                     <!-- indexer::continue -->
                 {% endif %}
 
-                {% if not get_event_data(model, 'journey') is empty and get_event_data(model, 'journey') != 'not-specified' %}
+                {% if not get_event_data(model, 'meetingPoint') is empty or (not journey_alias is empty and journey_alias != 'not-specified') %}
                     <!-- indexer::stop -->
-                    <div class="journey event-detail event-info-box icon-box-small">
-                        <h5>Anreise mit</h5>
-                        <p>{{ get_event_data(model, 'journey')|nl2br }}</p>
-                    </div>
+                    <section class="course-detail__section meeting-point">
+                        <h2><i class="fa-regular fa-clock" aria-hidden="true"></i>Zeit und Treffpunkt</h2>
+                        {% if not get_event_data(model, 'meetingPoint') is empty %}
+                            <p>{{ get_event_data(model, 'meetingPoint')|nl2br }}</p>
+                        {% endif %}
+                        {% if not journey_alias is empty and journey_alias != 'not-specified' %}
+                            <p class="mt-2"><span class="text-body-secondary">Anreise mit:</span> {{ get_event_data(model, 'journey') }}</p>
+                        {% endif %}
+                    </section>
                     <!-- indexer::continue -->
                 {% endif %}
 
-                {% if not get_event_data(model, 'meetingPoint') is empty %}
+                {% if get_event_data(model, 'hasCoords') %}
                     <!-- indexer::stop -->
-                    <div class="meeting-point event-detail event-info-box icon-box-small">
-                        <h5>Zeit und Treffpunkt</h5>
-                        <p>{{ get_event_data(model, 'meetingPoint')|nl2br }}</p>
-                    </div>
+                    <section class="course-detail__section geo-location">
+                        <h2><i class="fa-regular fa-map" aria-hidden="true"></i>Karte</h2>
+                        <div class="swisstopo-location-map">
+                            <iframe src="{{ get_event_data(model, 'geoLinkUrl') }}" width="100%" height="100%" allow="geolocation"></iframe>
+                        </div>
+                    </section>
                     <!-- indexer::continue -->
                 {% endif %}
 
                 {% if not get_event_data(model, 'equipment') is empty %}
                     <!-- indexer::stop -->
-                    <div class="equipment event-detail event-info-box icon-box-small">
-                        <h5>Benötigtes Material</h5>
+                    <section class="course-detail__section equipment">
+                        <h2><i class="fa-regular fa-backpack" aria-hidden="true"></i>Mitbringen</h2>
                         <p>{{ get_event_data(model, 'equipment')|nl2br }}</p>
-                    </div>
+                    </section>
                     <!-- indexer::continue -->
                 {% endif %}
 
                 {% if not get_event_data(model, 'miscellaneous') is empty %}
                     <!-- indexer::stop -->
-                    <div class="miscellaneous event-detail event-info-box icon-box-small last">
-                        <h5>Sonstiges</h5>
+                    <section class="course-detail__section miscellaneous">
+                        <h2><i class="fa-regular fa-circle-info" aria-hidden="true"></i>Sonstiges</h2>
                         <p>{{ get_event_data(model, 'miscellaneous')|nl2br }}</p>
-                    </div>
+                    </section>
                     <!-- indexer::continue -->
                 {% endif %}
 
@@ -363,8 +284,8 @@
                 {# !Urheberrechtsverletzung bei urheberrechtlich geschützten Anhängen wie Topos, Karten, etc. #}
                 {% if get_event_data(model, 'enclosure') %}
                     <!-- indexer::stop -->
-                    <div class="event-enclosures event-detail event-info-box icon-box-small">
-                        <h5>Downloads / Weitere Informationen</h5>
+                    <section class="course-detail__section event-enclosures">
+                        <h2><i class="fa-regular fa-paperclip" aria-hidden="true"></i>Downloads / Weitere Informationen</h2>
                         {% if has_logged_in_frontend_user() or 'true' == app.request.query.get('event_preview') %}  {# poor security level! #}
                             <div class="enclosure">
                                 {% for enclosureItem in enclosure %}
@@ -377,15 +298,45 @@
                         {% else %}
                             <p>Bitte einloggen, um die Anlagen anschauen zu können.</p>
                         {% endif %}
-                    </div>
+                    </section>
                     <!-- indexer::continue -->
                 {% endif %}
-            </div>
 
+                <section class="course-detail__section instructor">
+                    <h2><i class="fa-regular fa-user-group" aria-hidden="true"></i>Kursleitung</h2>
+                    {% set contact_boxes = get_event_data(model, 'instructorContactBoxes?includeHidden=false') %}
+                    {% if contact_boxes %}
+                        {{ contact_boxes|raw }}
+                    {% else %}
+                        <!-- indexer::stop -->
+                        <p>Leiter/in wurde gelöscht.</p>
+                        <!-- indexer::continue -->
+                    {% endif %}
+                </section>
+
+                <!-- indexer::stop -->
+                {% set logos = get_event_data(model, 'eventOrganizerLogos') %}
+                {% if logos is not empty or not get_event_data(model, 'eventOrganizers') is empty %}
+                    <section class="course-detail__section organizers">
+                        <h2><i class="fa-regular fa-people-group" aria-hidden="true"></i>Organisation</h2>
+                        <div class="course-detail__organizers mt-0">
+                            {% if logos is not empty %}
+                                <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+                                    {% for logo in logos %}
+                                        <li>{{ logo|raw }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            <span>{{ get_event_data(model, 'eventOrganizers')|default('Keine Gruppe ausgewählt')|raw }}</span>
+                        </div>
+                    </section>
+                {% endif %}
+                <!-- indexer::continue -->
+
+            </div>
         </div>
-        {# end col right #}
+        {# end main content #}
     </div>
-    {# end second row #}
 
     {# gallery start #}
     {% if get_event_data(model, 'addGallery') %}
@@ -394,7 +345,7 @@
         </div>
     {% endif %}
     {# gallery end #}
-</div>
+</article>
 
 
 {# add jsonLD schema.org data #}

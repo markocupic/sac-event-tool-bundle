@@ -321,7 +321,7 @@
                     <!-- indexer::continue -->
                 {% endif %}
 
-                {% if not get_event_data(model, 'journey') is empty and get_event_data(model, 'journey') != 'not-specified' %}
+                {% if not get_event_data(model, 'journeyAlias') is empty and get_event_data(model, 'journeyAlias') != 'not-specified' %}
                     <!-- indexer::stop -->
                     <div class="journey event-detail event-info-box icon-box-small">
                         <h5>Anreise mit</h5>

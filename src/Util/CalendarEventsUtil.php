@@ -267,6 +267,14 @@ class CalendarEventsUtil
 
                 return null !== $journey ? $journey->title : '';
 
+            case 'journeyAlias':
+                $journey = $this->getAdapter(CalendarEventsJourneyModel::class)->findById($event->journey);
+
+                return null !== $journey ? $journey->alias : '';
+
+            case 'acceptedRegistrationsCount':
+                return (int) $this->countAcceptedRegistrations($event);
+
             case 'courseTypeLevel1':
                 return $event->courseTypeLevel1;
 
