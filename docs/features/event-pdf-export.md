@@ -14,7 +14,7 @@ Das PDF wird mit [Typst](https://typst.app) erzeugt, einem Satzprogramm, das als
 - Nur veröffentlichte Events (`published = 1`) vom Typ Tour, Last-Minute-Tour, allgemeine Veranstaltung oder Kurs (`EventPdfDataProvider::EVENT_TYPES`). Für alle anderen: «Seite nicht gefunden».
 - **Kurse** (`variant: course`) folgen der Kurs-Detailseite: Schild, Seitenleiste und Akzente in SAC-Rot (`signal`, wie im Design System), Kurs-Nr. (`courseId`) statt Eventnummer, in der Seitenleiste «Kursdaten», «Kursart» (Kursart: Unterkurs) und «Kursstufe», Abschnitte «Kursinhalte» (`issues`) und «Kursziele» (`terms`) vor den gemeinsamen Abschnitten, «Kursleitung» statt «Leitung». Als Link nur die Karte. Dateiname `Kurs_…pdf`. Der Button «PDF» auf der Kurs-Detailseite (`event_kurs_detailview_sac.html.twig`) ersetzt den früheren Button «Detailinfos» (Einzelkurs aus dem [Kursprogramm als PDF](workshop-booklet.md)).
 - Wie auf der Detailseite: Schwierigkeit, «Für Anfänger geeignet», Profil und «Route/Details» nur bei Touren (`EventPdfDataProvider::TOUR_TYPES`). Allgemeine Veranstaltungen zeigen stattdessen «Details» (`generalEventDetailText`). Dateiname dann `Event_…pdf` statt `Tour_…pdf`.
-- Das PDF ist öffentlich, wie die Detailseite. Leitende mit `hideUser` werden weggelassen (wie bei den Kontaktboxen der Detailseite).
+- Das PDF gibt es nur für eingeloggte Mitglieder (`FrontendUser`). Ohne Login öffnet der Button «Drucken» auf der Detailseite das Login-Modal (`sacptheme--frontend--bs-login-modal`), und der Controller wirft eine `AccessDeniedException`, bevor Typst gestartet wird. So können Crawler keine PDFs erzeugen. Leitende mit `hideUser` werden weggelassen (wie bei den Kontaktboxen der Detailseite).
 - Die Kontaktangaben der Leitenden (Telefon, Mobile, E-Mail) und die automatisch erzeugten Kontaktdaten des Hauptleiters in «Anmeldung und Abmeldung» (`generateMainInstructorContactDataFromDb`) stehen nur im PDF für eingeloggte Mitglieder (`FrontendUser`). Ohne Login steht unter den Namen der Hinweis `EventPdfDataProvider::CONTACT_HINT`. Was die Leitenden selbst ins Feld `bookingDetails` schreiben, erscheint immer.
 - Unter «Leitung» steht neben jedem Namen ein rundes Portrait: das Avatar des Benutzers (`Avatar::getAvatarResourcePath()`), zugeschnitten auf 250 × 250 px mit dem Contao-Bilddienst (`Studio`, Modus `crop`) wie in den Kontaktboxen der Detailseite. Dabei gilt der «wichtige Bereich» aus der Dateiverwaltung; die verkleinerten Bilder liegen im normalen Bild-Cache `assets/images/`. Ohne eigenes Foto (Standard-Avatar aus `sacevt.avatar.*`) stehen die Initialen auf Nachtblau. Die Portraits erscheinen auch ohne Login, wie in den Kontaktboxen der Detailseite.
 - Links wie auf der Detailseite, mit QR-Code und anklickbarem Titel: «Karte auf map.geo.admin.ch» (nur mit Koordinaten `coordsCH1903`; URL aus `sacevt.event.geo_link`, statt der Einbettung `embed.html` die normale Kartenansicht `index.html`), «Route auf SAC-Tourenportal» (`linkSacRoutePortal`, geprüft mit `CalendarEventsUtil::getSacRoutePortalLink()`) und «Ausrüstungsempfehlung» (veröffentlichte Seite mit dem Alias `ausruestungslisten`, `EventPdfDataProvider::EQUIPMENT_PAGE_ALIAS`). Fehlt eine URL, wird der Link weggelassen.
@@ -37,6 +37,12 @@ Das PDF wird mit [Typst](https://typst.app) erzeugt, einem Satzprogramm, das als
 Mit Cache wird das PDF beim nächsten Aufruf automatisch neu erzeugt, sobald sich ein Feld der Tour ändert. Das Datum «Stand» ist nicht Teil des Hashes: Es zeigt, wann die aktuelle Version erzeugt wurde.
 
 Die Texte werden in Typst als Strings eingesetzt, nie als Markup. Zeichen wie `#`, `*`, `_` oder `$` in einem Tourenbeschrieb erscheinen deshalb unverändert im PDF.
+
+Schutz des Servers (Shared Hosting mit Prozess-/Thread-Limit):
+
+- Typst läuft mit `--jobs <typst_jobs>` (Standard 1 Thread).
+- Es läuft immer nur ein Typst-Prozess (Sperrdatei `<cache_dir>/typst.lock`). Weitere Anfragen warten bis zu 30 Sekunden, danach geben sie mit einer Fehlermeldung auf.
+- Unter Linux wird Typst mit `timeout` gestartet und nach 60 Sekunden (Kursheft: 300 Sekunden) beendet, auch wenn PHP selbst schon abgebrochen wurde.
 
 Schlägt Typst fehl, wird der Fehler im Contao-Log protokolliert und eine Fehlermeldung (HTTP 500) angezeigt.
 
@@ -75,6 +81,7 @@ sacevt:
       # Absoluter Pfad, unter PHP-FPM ist $HOME oft nicht gesetzt (Standard: "typst" aus dem PATH)
       typst_binary: '/home/sacpilat/bin/typst'
       # optional, das sind die Standardwerte (relativ zum Projektverzeichnis)
+      typst_jobs: 1       # Threads von Typst (--jobs)
       logo: 'vendor/markocupic/sac-event-tool-bundle/src/Feature/EventPdfExport/typst/logo.svg'
       cache: false        # true: PDFs pro Event zwischenspeichern
       cache_dir: 'var/sacevt/event_pdf_export'

@@ -31,6 +31,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 
@@ -60,6 +61,11 @@ class EventPdfGenerator
 
     private const int BOOKLET_TIMEOUT = 300;
 
+    /**
+     * How long (seconds) a request waits until another Typst process has finished.
+     */
+    private const int LOCK_WAIT = 30;
+
     public function __construct(
         private readonly ContaoFramework $framework,
         private readonly EventPdfDataProvider $dataProvider,
@@ -72,6 +78,8 @@ class EventPdfGenerator
         private readonly string $sectionName,
         #[Autowire('%sacevt.feature.event_pdf_export.typst_binary%')]
         private readonly string $typstBinary,
+        #[Autowire('%sacevt.feature.event_pdf_export.typst_jobs%')]
+        private readonly int $typstJobs,
         #[Autowire('%sacevt.feature.event_pdf_export.logo%')]
         private readonly string $logo,
         #[Autowire('%sacevt.feature.event_pdf_export.cache%')]
@@ -335,25 +343,62 @@ class EventPdfGenerator
         return $instructors;
     }
 
+    /**
+     * Runs Typst. Protects the (shared) server:
+     *
+     * - "--jobs" limits the threads of Typst (sacevt.feature.event_pdf_export.typst_jobs).
+     * - Only one Typst process runs at a time (lock file <cache_dir>/typst.lock). Other
+     *   requests wait up to LOCK_WAIT seconds, then they give up.
+     * - On Linux, Typst is started with coreutils "timeout": the process is killed after
+     *   $timeout seconds, even if PHP itself is killed and can no longer stop it.
+     *
+     * @throws ProcessFailedException if Typst fails
+     * @throws \RuntimeException      if Typst is busy
+     */
     private function compile(string $workDir, string $template, string $outputPath, int $timeout): void
     {
-        $process = new Process(
-            [
-                $this->typstBinary,
-                'compile',
-                '--root', $workDir,
-                '--font-path', Path::join(self::TEMPLATE_DIR, 'fonts'),
-                '--ignore-system-fonts',
-                Path::join($workDir, $template),
-                $outputPath,
-            ],
-            $workDir,
-            null,
-            null,
-            $timeout,
-        );
+        $command = [
+            $this->typstBinary,
+            'compile',
+            '--jobs', (string) max(1, $this->typstJobs),
+            '--root', $workDir,
+            '--font-path', Path::join(self::TEMPLATE_DIR, 'fonts'),
+            '--ignore-system-fonts',
+            Path::join($workDir, $template),
+            $outputPath,
+        ];
 
-        $process->mustRun();
+        $timeoutBinary = 'Windows' === \PHP_OS_FAMILY ? null : (new ExecutableFinder())->find('timeout');
+
+        if (null !== $timeoutBinary) {
+            array_unshift($command, $timeoutBinary, '--kill-after=5', (string) $timeout);
+        }
+
+        $this->filesystem->mkdir($this->getCacheDir());
+
+        $lock = fopen(Path::join($this->getCacheDir(), 'typst.lock'), 'c');
+
+        if (false === $lock) {
+            throw new \RuntimeException('Could not open the Typst lock file.');
+        }
+
+        try {
+            $waited = 0.0;
+
+            while (!flock($lock, LOCK_EX | LOCK_NB)) {
+                if ($waited >= self::LOCK_WAIT) {
+                    throw new \RuntimeException(\sprintf('Typst is busy: no free slot after %d seconds.', self::LOCK_WAIT));
+                }
+
+                usleep(250000);
+                $waited += 0.25;
+            }
+
+            (new Process($command, $workDir, null, null, $timeout))->mustRun();
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
 
     /**

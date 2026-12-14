@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Markocupic\SacEventToolBundle\Feature\EventPdfExport\Controller;
 
 use Contao\CalendarEventsModel;
+use Contao\CoreBundle\Exception\AccessDeniedException;
 use Contao\CoreBundle\Exception\PageNotFoundException;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\CoreBundle\Monolog\ContaoContext;
@@ -31,8 +32,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Shows a published tour as a PDF: /_download/event_pdf/{eventId}
- * Linked on the tour detail page next to the iCal download.
- * The contact data of the instructors is only shown to logged-in members.
+ * Linked on the tour and course detail page next to the iCal download.
+ * Only logged-in members can download the PDF (protects the server from crawlers).
  *
  * See docs/features/event-pdf-export.md
  */
@@ -53,6 +54,12 @@ class EventPdfExportController extends AbstractController
         defaults: ['_scope' => 'frontend', '_token_check' => false])]
     public function __invoke(int $eventId): Response
     {
+        // Only logged-in members may create a PDF. This check runs before anything
+        // else, so crawlers never trigger a (resource-intensive) Typst process.
+        if (!$this->security->getUser() instanceof FrontendUser) {
+            throw new AccessDeniedException('The PDF export is only available to logged-in members.');
+        }
+
         $this->framework->initialize();
 
         $event = $this->framework->getAdapter(CalendarEventsModel::class)->findById($eventId);
@@ -62,10 +69,8 @@ class EventPdfExportController extends AbstractController
         }
 
         try {
-            // Contact data of the instructors and downloads only for logged-in members
-            $forMembers = $this->security->getUser() instanceof FrontendUser;
-
-            $path = $this->generator->generate($event, $forMembers);
+            // Logged-in members only -> always the member version (contact data, downloads)
+            $path = $this->generator->generate($event, true);
         } catch (\Throwable $e) {
             $this->contaoErrorLogger?->error(
                 \sprintf('The PDF of the event with ID %s could not be created: %s', $event->id, $e->getMessage()),
@@ -79,6 +84,7 @@ class EventPdfExportController extends AbstractController
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $this->generator->getFilename($event));
         $response->headers->set('Content-Type', 'application/pdf');
         $response->setPrivate();
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         // Without the cache the PDF is a temporary file
         $response->deleteFileAfterSend(!$this->generator->isCacheEnabled());

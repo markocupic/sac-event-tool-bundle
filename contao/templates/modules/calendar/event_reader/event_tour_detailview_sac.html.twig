@@ -209,9 +209,16 @@
                                 </div>
                                 {# Display the PDF download button for the current tour (see docs/features/event-pdf-export.md) #}
                                 <div class="d-inline me-2 mt-3 mb-3">
-                                    <a href="{{ path('sac_event_tool_download_event_pdf', {'eventId': get_event_data(model, 'id')}) }}" target="_blank" rel="noopener" title="Tour als PDF anzeigen" class="btn btn-block btn-outline-primary text-nowrap">
-                                        <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
-                                    </a>
+                                    {% if not has_logged_in_frontend_user() %}
+                                        {# Trigger the login modal window for not logged in users #}
+                                        <button class="btn btn-block btn-outline-primary text-nowrap" data-controller="sacptheme--frontend--bs-login-modal" data-action="click->sacptheme--frontend--bs-login-modal#open" data-sac-login-target="same-site" title="Tour als PDF anzeigen">
+                                            <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
+                                        </button>
+                                    {% else %}
+                                        <a href="{{ path('sac_event_tool_download_event_pdf', {'eventId': get_event_data(model, 'id')}) }}" target="_blank" rel="noopener" title="Tour als PDF anzeigen" class="btn btn-block btn-outline-primary text-nowrap">
+                                            <i class="fa-regular fa-file-pdf"></i>&nbsp;Drucken
+                                        </a>
+                                    {% endif %}
                                 </div>
                             </nav>
                         </div>

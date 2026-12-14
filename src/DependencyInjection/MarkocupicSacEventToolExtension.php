@@ -119,6 +119,7 @@ class MarkocupicSacEventToolExtension extends Extension implements PrependExtens
         $container->setParameter($rootKey.'.feature.event_registration_reminder.cron_schedule', $config['feature']['event_registration_reminder']['cron_schedule']);
         $container->setParameter($rootKey.'.feature.workshop_booklet.cache_ttl', $config['feature']['workshop_booklet']['cache_ttl']);
         $container->setParameter($rootKey.'.feature.event_pdf_export.typst_binary', $config['feature']['event_pdf_export']['typst_binary']);
+        $container->setParameter($rootKey.'.feature.event_pdf_export.typst_jobs', $config['feature']['event_pdf_export']['typst_jobs']);
         $container->setParameter($rootKey.'.feature.event_pdf_export.logo', $config['feature']['event_pdf_export']['logo']);
         $container->setParameter($rootKey.'.feature.event_pdf_export.cache', $config['feature']['event_pdf_export']['cache']);
         $container->setParameter($rootKey.'.feature.event_pdf_export.cache_dir', $config['feature']['event_pdf_export']['cache_dir']);
