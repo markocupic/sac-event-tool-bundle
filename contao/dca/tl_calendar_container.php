@@ -47,7 +47,11 @@ $GLOBALS['TL_DCA']['tl_calendar_container'] = [
 			'all',
 		],
 		'operations'        => [
-			'edit',
+			'edit' => [
+				'href'    => 'act=edit',
+				'icon'    => 'edit.svg',
+				'primary' => false,
+			],
 			'children',
 			'copy' => [
 				'href'       => 'act=copy',
