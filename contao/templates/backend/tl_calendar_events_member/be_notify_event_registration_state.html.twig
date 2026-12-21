@@ -11,25 +11,32 @@
 <style{{ attrs().setIfExists('nonce', csp_nonce('style-src')) }}>
     .notify-event_participant_form {
         border-top: 1px solid #e6e6e8;
+        margin: 0 15px;
+    }
+
+    .notify-event_participant_form .formbody {
+        display: grid;
     }
 
     .notify-event_participant_form .headline {
-        margin: 15px 15px 40px 15px;
+        margin: 15px 0 40px 0;
         font-size: 1.25rem;
         color: green;
     }
 
     .notify-event_participant_form .widget {
-        margin-bottom: 40px;
-        width: 100%;
+        margin: 0 0 40px 0;
+        padding: 4px 0;
         max-width: 800px;
     }
 
     .notify-event_participant_form input.text, .notify-event_participant_form textarea {
         border: 1px solid var(--form-border);
+        border-radius: var(--border-radius);
         background: var(--form-bg);
         width: 100%;
-        padding: 4px;
+        box-sizing: border-box;
+        padding: 5px 6px 6px;
     }
 
     .notify-event_participant_form label {
