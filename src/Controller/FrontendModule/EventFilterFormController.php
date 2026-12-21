@@ -85,7 +85,6 @@ class EventFilterFormController extends AbstractFrontendModuleController
     {
         /** @var Controller $controllerAdapter */
         $controllerAdapter = $this->framework->getAdapter(Controller::class);
-
         $controllerAdapter->loadLanguageFile('tl_event_filter_form');
 
         // Generate form
@@ -97,6 +96,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
         // Set the action attribute
         $objPage = $request->attributes->get('pageModel');
         $url = $this->contentUrlGenerator->generate($objPage);
+
         $objForm->setAction($url);
 
         $objForm->addFieldsFromDca(
@@ -259,6 +259,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
             // The only valid value for the getUpcoming param is '1'
             if (isset($arrAll['getUpcoming']) && '1' !== $arrAll['getUpcoming']) {
                 unset($arrAll['getUpcoming']);
+
                 $url = $this->urlParser->removeQueryString(['getUpcoming'], $url);
 
                 ++$this->urlFixCount;
@@ -273,6 +274,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
                     if (isset($arrAll[$param])) {
                         ++$fix;
                         unset($arrAll[$param]);
+
                         $url = $this->urlParser->removeQueryString([$param], $url);
 
                         ++$this->urlFixCount;
@@ -287,6 +289,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
             // Validate the year param
             if (isset($arrAll['year']) && !$this->isYearWithinValidRange($arrAll['year'])) {
                 unset($arrAll['year']);
+
                 $url = $this->urlParser->removeQueryString(['year'], $url);
 
                 ++$this->urlFixCount;
@@ -296,6 +299,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
             // Validate if the dateStart param  is in format YYYY-MM-DD
             if (isset($arrAll['dateStart']) && !$this->isDateValid($arrAll['dateStart'])) {
                 unset($arrAll['dateStart']);
+
                 $url = $this->urlParser->removeQueryString(['dateStart'], $url);
 
                 ++$this->urlFixCount;
@@ -305,6 +309,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
             // Validate if the dateEnd param is in format YYYY-MM-DD
             if (isset($arrAll['dateEnd']) && !$this->isDateValid($arrAll['dateEnd'])) {
                 unset($arrAll['dateEnd']);
+
                 $url = $this->urlParser->removeQueryString(['dateEnd'], $url);
 
                 ++$this->urlFixCount;
@@ -318,6 +323,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
 
                 if ($arrAll['dateStart'] !== $newDate) {
                     $arrAll['dateStart'] = $newDate;
+
                     $url = $this->urlParser->removeQueryString(['dateStart'], $url);
                     $url = $this->urlParser->addQueryString('dateStart='.$arrAll['dateStart'], $url);
 
@@ -333,6 +339,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
 
                 if ($arrAll['dateEnd'] !== $newDate) {
                     $arrAll['dateEnd'] = $newDate;
+
                     $url = $this->urlParser->removeQueryString(['dateEnd'], $url);
                     $url = $this->urlParser->addQueryString('dateEnd='.$arrAll['dateEnd'], $url);
 
@@ -348,6 +355,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
 
                 if ($timeStart && $timeEnd && $timeStart > $timeEnd) {
                     $arrAll['dateEnd'] = date('Y', $timeStart).'-12-31';
+
                     $url = $this->urlParser->removeQueryString(['dateEnd', 'year'], $url);
                     $url = $this->urlParser->addQueryString('dateEnd='.$arrAll['dateEnd'], $url);
                     $url = $this->urlParser->addQueryString('year='.date('Y', $timeStart), $url);
@@ -364,6 +372,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
 
                 if ($yearStart !== $yearEnd) {
                     $arrAll['dateEnd'] = $yearStart.'-12-31';
+
                     $url = $this->urlParser->removeQueryString(['dateEnd', 'year'], $url);
                     $url = $this->urlParser->addQueryString('dateEnd='.$arrAll['dateEnd'], $url);
                     $url = $this->urlParser->addQueryString('year='.$yearStart, $url);
@@ -377,6 +386,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
             if (isset($arrAll['dateStart']) && !isset($arrAll['dateEnd'])) {
                 $arrAll['dateEnd'] = substr($arrAll['dateStart'], 0, 4).'-12-31';
                 $arrAll['year'] = substr($arrAll['dateStart'], 0, 4);
+
                 $url = $this->urlParser->removeQueryString(['dateEnd', 'year'], $url);
                 $url = $this->urlParser->addQueryString('dateEnd='.$arrAll['dateEnd'], $url);
                 $url = $this->urlParser->addQueryString('year='.$arrAll['year'], $url);
@@ -389,6 +399,7 @@ class EventFilterFormController extends AbstractFrontendModuleController
             if (isset($arrAll['dateEnd']) && !isset($arrAll['dateStart'])) {
                 $arrAll['dateStart'] = substr($arrAll['dateEnd'], 0, 4).'-01-01';
                 $arrAll['year'] = substr($arrAll['dateEnd'], 0, 4);
+
                 $url = $this->urlParser->removeQueryString(['dateStart', 'year'], $url);
                 $url = $this->urlParser->addQueryString('dateStart='.$arrAll['dateStart'], $url);
                 $url = $this->urlParser->addQueryString('year='.$arrAll['year'], $url);

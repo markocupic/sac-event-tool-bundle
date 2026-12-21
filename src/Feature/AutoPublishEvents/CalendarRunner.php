@@ -124,6 +124,7 @@ class CalendarRunner
             try {
                 if ($this->eventPublisher->publish($candidate)) {
                     $result->addPublished($candidate);
+
                     $this->logPublished($candidate);
                 } else {
                     $result->addSkipped(new SkippedEvent($candidate->eventId, $candidate->title, SkippedEvent::REASON_CHANGED_MEANWHILE));

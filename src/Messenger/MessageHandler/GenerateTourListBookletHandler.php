@@ -46,6 +46,7 @@ readonly class GenerateTourListBookletHandler
         $user = $message->getUser();
         $filename = $message->getFilename();
         $outputType = $message->getOutputType();
+
         $memberModel = MemberModel::findById($user->id);
         $notificationType = 'personal-tour-list-ready-for-download';
         $endOfLifeTstamp = time() + 7 * 24 * 3600;

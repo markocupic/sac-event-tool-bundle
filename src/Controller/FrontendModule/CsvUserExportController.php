@@ -164,12 +164,8 @@ class CsvUserExportController extends AbstractFrontendModuleController
 
                     $dbalResult = $this->connection->executeQuery(
                         'SELECT * FROM tl_member WHERE isSacMember = ? ORDER BY lastname, firstname',
-                        [
-                            1,
-                        ],
-                        [
-                            Types::INTEGER,
-                        ],
+                        [1],
+                        [Types::INTEGER],
                     );
 
                     throw new ResponseException($this->userExportHelper->exportTable(exportType: $exportType, tableName: $tableName, columns: $columns, filterKey: $filterKey, filterRoles: $filterRoles, dbalResult: $dbalResult, filterModelFQCN: $filterModelFQCN, keepRolesInOneLine: $keepRolesInOneLine));

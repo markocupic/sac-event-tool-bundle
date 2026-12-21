@@ -70,6 +70,7 @@ final class PublishResultPrinter
 
         foreach ($candidates as $candidate) {
             $key = $candidate->currentLevel->level.'-'.$candidate->targetLevel->level;
+
             $groups[$key] ??= [$candidate->currentLevel->level, $candidate->targetLevel->level, []];
             $groups[$key][2][] = $candidate;
         }

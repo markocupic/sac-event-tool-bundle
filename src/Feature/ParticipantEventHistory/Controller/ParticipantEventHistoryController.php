@@ -120,15 +120,18 @@ class ParticipantEventHistoryController extends AbstractBackendController
 
         $name = trim($registration->firstname.' '.$registration->lastname);
 
-        $this->logAccess(Log::PARTICIPANT_EVENT_HISTORY_ACCESS, \sprintf(
-            'User "%s" (ID %d) opened the event history of "%s" (SAC member %d) (registration ID %d, event ID %d).',
-            $this->getUsername(),
-            $this->getUserId(),
-            $name,
-            $sacMemberId,
-            $registrationId,
-            (int) $registration->pid,
-        ));
+        $this->logAccess(
+            Log::PARTICIPANT_EVENT_HISTORY_ACCESS,
+            \sprintf(
+                'User "%s" (ID %d) opened the event history of "%s" (SAC member %d) (registration ID %d, event ID %d).',
+                $this->getUsername(),
+                $this->getUserId(),
+                $name,
+                $sacMemberId,
+                $registrationId,
+                (int) $registration->pid,
+            ),
+        );
 
         $years = ParticipantEventHistoryQuery::HISTORY_YEARS;
 
@@ -175,6 +178,7 @@ class ParticipantEventHistoryController extends AbstractBackendController
     private function getDate(CalendarEventsModel $event): string
     {
         $dateFormat = (string) $this->config->get('dateFormat');
+
         $start = $this->date->parse($dateFormat, (int) $event->startDate);
         $end = $this->date->parse($dateFormat, (int) $event->endDate);
 
@@ -295,13 +299,16 @@ class ParticipantEventHistoryController extends AbstractBackendController
 
     private function denyAccess(int $registrationId, string $reason): never
     {
-        $this->logAccess(Log::PARTICIPANT_EVENT_HISTORY_ACCESS_DENIED, \sprintf(
-            'Access to the event history of registration ID %d denied for user "%s" (ID %d): %s.',
-            $registrationId,
-            $this->getUsername(),
-            $this->getUserId(),
-            $reason,
-        ));
+        $this->logAccess(
+            Log::PARTICIPANT_EVENT_HISTORY_ACCESS_DENIED,
+            \sprintf(
+                'Access to the event history of registration ID %d denied for user "%s" (ID %d): %s.',
+                $registrationId,
+                $this->getUsername(),
+                $this->getUserId(),
+                $reason,
+            ),
+        );
 
         throw new AccessDeniedException(\sprintf('Access to the event history of registration ID %d denied: %s.', $registrationId, $reason));
     }

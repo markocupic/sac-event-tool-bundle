@@ -138,12 +138,8 @@ class UserPortraitListController extends AbstractContentElementController
             if (\count($selectedRoleIds) > 0) {
                 $users = $this->connection->fetchAllAssociative(
                     'SELECT * FROM tl_user WHERE disable = 0 AND (stop = "" OR stop > ?) AND hideUser = 0 ORDER BY lastname, firstname',
-                    [
-                        time(),
-                    ],
-                    [
-                        Types::INTEGER,
-                    ],
+                    [time()],
+                    [Types::INTEGER],
                 );
 
                 if ('OR' === $queryType) {

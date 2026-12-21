@@ -70,7 +70,6 @@ class JobController extends AbstractController
         ;
 
         $job = $cloudconvert->jobs()->create($job);
-
         $uploadTask = $job->getTasks()->whereName('upload-my-file')[0];
 
         $cloudconvert->tasks()->upload($uploadTask, fopen($splFile->getRealPath(), 'r'), $splFile->getBasename());

@@ -105,6 +105,7 @@ readonly class CalendarEventsInstructorInvoice
     public function checkPermissions(DataContainer $dc): void
     {
         $request = $this->requestStack->getCurrentRequest();
+
         $id = (int) $request->query->get('id');
         $action = (string) $request->query->get('action', '');
         $act = (string) $request->query->get('act', '');
@@ -140,6 +141,7 @@ readonly class CalendarEventsInstructorInvoice
     public function routeActions(): void
     {
         $request = $this->requestStack->getCurrentRequest();
+
         $id = $request->query->get('id');
         $action = $request->query->get('action');
 

@@ -183,6 +183,7 @@ class JahresprogrammExportController extends AbstractPrintExportController
             if ($request->request->get('startDate') && $request->request->get('endDate') && $request->request->get('eventType')) {
                 $this->startDate = strtotime($request->request->get('startDate'));
                 $this->endDate = strtotime($request->request->get('endDate'));
+
                 $this->eventType = $request->request->get('eventType');
                 $this->organizer = $request->request->get('organizer') > 0 ? (int) $request->request->get('organizer') : null;
 
@@ -280,6 +281,7 @@ class JahresprogrammExportController extends AbstractPrintExportController
                     if (EventType::COURSE === $objEvent->eventType) {
                         // KU = Kurs
                         $arrTourType[] = 'KU';
+
                         // $dateFormat = 'j.n.';
                         $dateFormat = 'D, j.n.';
                     }
@@ -320,6 +322,7 @@ class JahresprogrammExportController extends AbstractPrintExportController
                             $arrTitlePrint[] = $eventOrganizerModelAdapter->findById($orgId)->titlePrint;
                         }
                     }
+
                     $organizerTitle = implode(', ', $arrTitle);
                     $organizerTitlePrint = implode(', ', $arrTitlePrint);
 
@@ -346,12 +349,12 @@ class JahresprogrammExportController extends AbstractPrintExportController
                     $arrData['arrTourProfile'] = $this->calendarEventsUtil->getEventData($objEvent->current(), 'arrTourProfile');
                     $arrData['journey'] = $this->calendarEventsUtil->getEventData($objEvent->current(), 'journey');
                     $arrData['minMaxMembers'] = implode('/', $minMax);
-
                     $arrData['bookingInfo'] = 'Event-Nummer '.$this->calendarEventsUtil->getEventData($objEvent->current(), 'eventId');
 
                     if (EventType::COURSE === $objEvent->eventType) {
                         $arrData['bookingInfo'] = 'Kurs-Nummer '.$this->calendarEventsUtil->getEventData($objEvent->current(), 'courseId');
                     }
+
                     $arrEvents[] = $arrData;
                 }
             }
@@ -389,6 +392,7 @@ class JahresprogrammExportController extends AbstractPrintExportController
                     'rightCol' => implode(', ', $arrRight),
                 ];
             }
+
             $arrInstructors = $aInstructors;
             $this->instructors = $arrInstructors;
         }
@@ -408,6 +412,7 @@ class JahresprogrammExportController extends AbstractPrintExportController
             while ($objUserRoles->next()) {
                 $userRole = $objUserRoles->id;
                 $arrUsers = [];
+
                 $objUser = $databaseAdapter
                     ->getInstance()
                     ->prepare('SELECT * FROM tl_user WHERE disable = 0 AND (start = "" OR start < ?) AND (stop = "" OR stop > ?) ORDER BY lastname, firstname')

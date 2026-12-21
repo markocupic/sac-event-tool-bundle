@@ -79,6 +79,7 @@ class ReminderLog
         // Latest entry on top, keep the last 10 entries
         $history = false !== $previous && '' !== trim((string) $previous['history']) ? explode("\n", (string) $previous['history']) : [];
         array_unshift($history, \sprintf('Sent a reminder to %s on %s;', $userName, date('d.m.Y H:i:s', $now)));
+
         $history = \array_slice($history, 0, self::HISTORY_LENGTH);
 
         $this->connection->transactional(

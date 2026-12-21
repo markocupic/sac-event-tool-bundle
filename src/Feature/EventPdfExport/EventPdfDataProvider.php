@@ -656,6 +656,7 @@ class EventPdfDataProvider
             $lines[] = $event->allowDeregistration
                 ? \sprintf('Online-Abmeldung mit einer Frist von %s Tagen möglich.', (int) $event->deregistrationLimit)
                 : 'Keine Online-Abmeldung.';
+
             $lines[] = 'Es können ggf. Stornierungsgebühren anfallen (siehe Leistungen/Preis).';
         }
 

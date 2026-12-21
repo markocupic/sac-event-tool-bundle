@@ -59,6 +59,7 @@ final class SyncMemberDatabase
     public function run(SyncLogger $syncLogger): void
     {
         $stopWatchEvent = $this->stopWatchStart();
+
         $lock = $this->lockFactory->createLock(self::class);
         $lock->acquire(true);
 
@@ -78,7 +79,7 @@ final class SyncMemberDatabase
         }
     }
 
-    protected function stopWatchStart(): StopwatchEvent
+    private function stopWatchStart(): StopwatchEvent
     {
         return (new Stopwatch())->start(self::STOP_WATCH_EVENT);
     }
@@ -86,7 +87,7 @@ final class SyncMemberDatabase
     /**
      * @return list<mixed> The SAC section ids to sync
      */
-    protected function getSectionIds(): array
+    private function getSectionIds(): array
     {
         if (null !== $this->sacSectionIds) {
             return $this->sacSectionIds;
@@ -108,7 +109,7 @@ final class SyncMemberDatabase
      * @throws Exception
      * @throws \Throwable
      */
-    protected function syncContaoDatabase(array $files, SyncLogger $syncLogger): void
+    private function syncContaoDatabase(array $files, SyncLogger $syncLogger): void
     {
         // Create the temporary member database
         $this->tempMemberTableManager->create();
@@ -140,7 +141,7 @@ final class SyncMemberDatabase
      *
      * @param array<\SplFileInfo> $files
      */
-    protected function importCsvFilesIntoTempTable(array $files): void
+    private function importCsvFilesIntoTempTable(array $files): void
     {
         foreach ($files as $file) {
             $stream = fopen($file->getRealPath(), 'r');
@@ -157,7 +158,7 @@ final class SyncMemberDatabase
      * Inserts the member into the temp table, or, if it already exists (member of
      * several sections), appends the section id to the existing record.
      */
-    protected function upsertTempMember(CsvMemberDto $csvMemberDto): void
+    private function upsertTempMember(CsvMemberDto $csvMemberDto): void
     {
         $dataMember = $csvMemberDto->toArray();
 
@@ -193,7 +194,7 @@ final class SyncMemberDatabase
      * Correctly format the section ids (the key and the order are important!): e.g. [0
      * => '4250', 2 => '4252'] -> user is a member of two SAC sektions/ortsgruppen.
      */
-    protected function formatSectionId(array $sectionIds): array
+    private function formatSectionId(array $sectionIds): array
     {
         $availableSections = array_map('strval', array_keys($this->util->listSacSections()));
 

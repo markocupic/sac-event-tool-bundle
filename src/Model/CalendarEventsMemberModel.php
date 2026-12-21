@@ -150,12 +150,8 @@ class CalendarEventsMemberModel extends Model
             if (null !== $objUser) {
                 $arrEventIDSAsInstructor = $database->fetchFirstColumn(
                     'SELECT pid FROM tl_calendar_events_instructor WHERE userId = ?',
-                    [
-                        $objUser->id,
-                    ],
-                    [
-                        Types::INTEGER,
-                    ],
+                    [$objUser->id],
+                    [Types::INTEGER],
                 );
 
                 if (\count($arrEventIDSAsInstructor)) {
@@ -213,6 +209,7 @@ class CalendarEventsMemberModel extends Model
                 );
 
                 $objEvent = CalendarEventsModel::findById($arrEvent['id']);
+
                 $rowEvent = $objEvent->row();
                 $rowEvent['dateSpan'] = System::getContainer()->get(CalendarEventsUtil::class)->getEventPeriod($objEvent, 'd.m.Y');
                 $rowEvent['objEvent'] = $objEvent;
@@ -231,6 +228,7 @@ class CalendarEventsMemberModel extends Model
                         $rowEvent['role'] = 'instructor';
                     }
                 }
+
                 $arrEvents[] = $rowEvent;
             }
         }

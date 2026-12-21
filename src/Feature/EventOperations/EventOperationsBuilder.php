@@ -315,7 +315,6 @@ class EventOperationsBuilder
     private function sendEmailUrl(CalendarEventsModel $event): string
     {
         $url = $this->router->generate(EventParticipantEmailController::class);
-
         $url = $this->urlParser->addQueryString('eventId='.$event->id, $url);
         $url = $this->urlParser->addQueryString('rt='.$this->contaoCsrfTokenManager->getDefaultTokenValue(), $url);
         $url = $this->urlParser->addQueryString('sid='.uniqid(), $url);

@@ -44,7 +44,6 @@ class MemberToUserSyncCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-
         $io->title('Sync tl_member -> tl_user');
 
         $this->memberToUserSync->run();

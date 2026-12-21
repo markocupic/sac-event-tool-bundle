@@ -690,6 +690,7 @@ class CalendarEventsMember
         // The registration has already been saved, so do not throw an exception.
         if (null === $calendarEvent) {
             $this->logFailedNotification($registration, new \RuntimeException(\sprintf('The event with ID %d does not exist.', $registration['pid'])));
+
             $this->message->addError($this->translator->trans('ERR.participantCouldNotBeNotifiedAboutTheRegistrationStatusChange', [$registration['firstname'], $registration['lastname']], 'contao_default'));
 
             return;

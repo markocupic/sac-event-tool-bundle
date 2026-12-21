@@ -98,6 +98,7 @@ class MemberDashboardAvatarUploadController extends AbstractFrontendModuleContro
 
             if ('delete-image' === $request->query->get('do')) {
                 $this->deleteAvatar();
+
                 $this->framework->getAdapter(Controller::class)->redirect($this->contentUrlGenerator->generate($page));
             }
         }
@@ -121,6 +122,7 @@ class MemberDashboardAvatarUploadController extends AbstractFrontendModuleContro
         $user = $this->framework->getAdapter(MemberModel::class)->findById($this->user->id);
 
         $this->template = $template;
+
         $template->set('user', $user->row());
         $template->set('userModel', $user);
         $template->set('has_avatar', $this->hasValidAvatar());
@@ -167,6 +169,7 @@ class MemberDashboardAvatarUploadController extends AbstractFrontendModuleContro
 
         $file = $this->getUserAvatarFile();
         $file?->delete();
+
         $this->user->avatar = '';
         $this->user->save();
     }
@@ -200,6 +203,7 @@ class MemberDashboardAvatarUploadController extends AbstractFrontendModuleContro
 
         $this->user->avatar = '';
         $this->user->save();
+
         $uploadFolder = new Folder($this->getUserAvatarUploadDir());
         $uploadFolder->purge();
         $uploadFolder->delete();
@@ -343,6 +347,7 @@ class MemberDashboardAvatarUploadController extends AbstractFrontendModuleContro
 
         if ($messageAdapter->hasInfo()) {
             $bag = $session->getFlashBag()->get('contao.FE.info');
+
             $this->template->set('hasInfoMessage', true);
             $this->template->set('infoMessage', $bag[0]);
             $this->template->set('infoMessages', $bag);
@@ -350,6 +355,7 @@ class MemberDashboardAvatarUploadController extends AbstractFrontendModuleContro
 
         if ($messageAdapter->hasError()) {
             $bag = $session->getFlashBag()->get('contao.FE.error');
+
             $this->template->set('hasErrorMessage', true);
             $this->template->set('errorMessage', $bag[0]);
             $this->template->set('errorMessages', $bag);

@@ -63,9 +63,11 @@ class EventRegistrationCleanupCommand extends Command
         $io->title($dryRun ? 'Bereinigung der Event-Anmeldungen (Dry-Run, es wird nichts geändert)' : 'Bereinigung der Event-Anmeldungen');
 
         $io->section(\sprintf('%s: Anmeldungen zu gelöschten Events (%d)', $dryRun ? 'Würden gelöscht' : 'Gelöscht', \count($result['deleted'])));
+
         $this->printRegistrations($io, $result['deleted']);
 
         $io->section(\sprintf('%s: Anmeldungen gelöschter Mitglieder (%d)', $dryRun ? 'Würden anonymisiert' : 'Anonymisiert', \count($result['anonymized'])));
+
         $this->printRegistrations($io, $result['anonymized']);
 
         return Command::SUCCESS;
@@ -82,16 +84,19 @@ class EventRegistrationCleanupCommand extends Command
             return;
         }
 
-        $io->table(self::HEADERS, array_map(
-            static fn (array $registration): array => [
-                $registration['id'],
-                $registration['pid'],
-                StringUtil::revertInputEncoding((string) $registration['eventName']),
-                trim($registration['firstname'].' '.$registration['lastname']),
-                $registration['sacMemberId'],
-                $registration['contaoMemberId'],
-            ],
-            $registrations,
-        ));
+        $io->table(
+            self::HEADERS,
+            array_map(
+                static fn (array $registration): array => [
+                    $registration['id'],
+                    $registration['pid'],
+                    StringUtil::revertInputEncoding((string) $registration['eventName']),
+                    trim($registration['firstname'].' '.$registration['lastname']),
+                    $registration['sacMemberId'],
+                    $registration['contaoMemberId'],
+                ],
+                $registrations,
+            ),
+        );
     }
 }

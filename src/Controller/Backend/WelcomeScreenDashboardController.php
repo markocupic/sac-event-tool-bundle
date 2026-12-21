@@ -138,6 +138,7 @@ class WelcomeScreenDashboardController
 
         foreach ($arrEvents as $row) {
             $eventModel = $this->calendarEventsModelAdapter->findById($row['id']);
+
             $title = $this->stringUtilAdapter->decodeEntities($eventModel->title);
             $title = $this->stringUtilAdapter->restoreBasicEntities($title);
             $title = empty($title) ? 'Neuer Event' : $title;
@@ -148,7 +149,6 @@ class WelcomeScreenDashboardController
             $event = [];
             $event['href_event'] = $editOperation->href;
             $event['title_event'] = $editOperation->title;
-
             $event['row_class'] = $rowClass;
             $event['badge'] = $this->calendarEventsUtil->getSubscriptionStateBadges($eventModel);
             $event['title'] = $title;

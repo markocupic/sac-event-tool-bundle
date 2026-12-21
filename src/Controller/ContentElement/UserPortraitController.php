@@ -60,6 +60,7 @@ class UserPortraitController extends AbstractContentElementController
 
         $arrUser = $user->row();
         $arrUser['mainQualification'] = $this->calendarEventsUtil->getMainQualification($user);
+
         $template->set('user', $arrUser);
         $template->set('userModel', $user);
         $template->set('figure', $this->createFigure($model, $this->avatar->getAvatarResourcePath($user), $this->createMetadata($user)));

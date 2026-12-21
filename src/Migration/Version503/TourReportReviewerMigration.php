@@ -82,7 +82,6 @@ class TourReportReviewerMigration extends AbstractMigration
 
         // Check if there is at least one legacy value (no prefixes)
         $qb = $this->connection->createQueryBuilder();
-
         $qb
             ->select('id')
             ->from('tl_event_organizer')

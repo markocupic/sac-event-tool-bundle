@@ -45,7 +45,6 @@ class EventRegistrationDatabaseSyncCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-
         $io->title('Sync tl_member -> tl_calendar_events_member');
 
         $syncLog = $this->syncEventRegistrationDatabase->run();

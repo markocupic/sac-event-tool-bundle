@@ -74,6 +74,7 @@ final readonly class PublishEventListener
                     }
 
                     $objEmail = new Email();
+
                     // Set the correct transport
                     $objEmail->addHeader('X-Transport', $this->mailerTransport['transport_name']);
                     $objEmail->from = $this->mailerTransport['sender_email'];
@@ -82,7 +83,6 @@ final readonly class PublishEventListener
 
                     $objEmail->subject = \sprintf('Event %s wurde veröffentlicht', StringUtil::revertInputEncoding($objCalendarEvent->title));
                     $objEmail->text = $this->parseEmailText($objCalendarEvent, UserModel::findById($user->id));
-
                     $objEmail->sendTo($objCalendar->notifyOnEventReleaseLevelChange);
                 }
             }

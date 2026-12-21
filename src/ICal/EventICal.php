@@ -82,6 +82,7 @@ class EventICal
         }
 
         $vCalendar = new Calendar([...$arrEvents]);
+
         $componentFactory = new CalendarFactory();
         $calendarComponent = $componentFactory->createCalendar($vCalendar);
 

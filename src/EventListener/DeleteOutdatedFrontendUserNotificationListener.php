@@ -45,7 +45,6 @@ final readonly class DeleteOutdatedFrontendUserNotificationListener
             ;
 
             $fs = new Filesystem();
-
             $fs->remove($finder->getIterator());
         }
     }

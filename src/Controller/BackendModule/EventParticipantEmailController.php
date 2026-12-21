@@ -263,6 +263,7 @@ class EventParticipantEmailController extends AbstractBackendController
 
             // Sending email failed! Reload the page and show the error message.
             $this->saveFormInputsToSession($form);
+
             $this->message->addError($this->translator->trans('MSC.evt_epe_sendingEmailFailed', [], 'contao_default'));
             $this->controller->reload();
         }
@@ -309,6 +310,7 @@ class EventParticipantEmailController extends AbstractBackendController
 
         $recipients = $form->getWidget('recipientsCc')->value;
         $recipients = str_replace([' ', ';'], ['', ','], (string) $recipients);
+
         $arrEmailRecipients = array_merge($arrEmailRecipients, array_filter(explode(',', $recipients)));
         $arrEmailRecipients = array_unique($arrEmailRecipients);
 
@@ -385,6 +387,7 @@ class EventParticipantEmailController extends AbstractBackendController
             if ($attachment['file_id'] === $fileId) {
                 $storagePath = \dirname($attachment['temp_storage_path']);
                 unset($bag['attachments'][$index]);
+
                 $json['deleted_source'] = $storagePath;
 
                 if (is_dir($storagePath)) {
@@ -399,6 +402,7 @@ class EventParticipantEmailController extends AbstractBackendController
         }
 
         $bag['attachments'] = array_values($bag['attachments']);
+
         $this->setSessionBag($bag);
 
         $json['action'] = 'deleteAttachment';
@@ -410,6 +414,7 @@ class EventParticipantEmailController extends AbstractBackendController
     private function xhrHandleFileUploads(): Response
     {
         $hasError = false;
+
         $json = [];
         $json['status'] = 'error';
 
@@ -456,6 +461,7 @@ class EventParticipantEmailController extends AbstractBackendController
                         // Save file data to the session
                         $bag = $this->getSessionBag();
                         $bag['attachments'][] = $arrFile;
+
                         $this->setSessionBag($bag);
                     } else {
                         throw new \Exception($this->translator->trans('MSC.evt_epe_fileNotSubmitted', [], 'contao_default'));
@@ -479,6 +485,7 @@ class EventParticipantEmailController extends AbstractBackendController
     private function xhrGetTranslation(string $transKey, string $args): Response
     {
         $args = json_decode($args);
+
         $json = [];
         $json['status'] = 'success';
         $json['translation'] = $this->translator->trans($transKey, $args, 'contao_default');
@@ -558,9 +565,7 @@ class EventParticipantEmailController extends AbstractBackendController
         $stmt = $this->connection
             ->executeQuery(
                 'SELECT * FROM tl_calendar_events_member WHERE pid = ? ORDER BY stateOfSubscription, firstname',
-                [
-                    $this->event->id,
-                ],
+                [$this->event->id],
             )
         ;
 
@@ -577,6 +582,7 @@ class EventParticipantEmailController extends AbstractBackendController
 
                 $regState = (string) $arrReg['stateOfSubscription'];
                 $regState = \in_array($regState, $arrSubscriptionStates, true) ? $regState : EventSubscriptionState::SUBSCRIPTION_STATE_UNDEFINED;
+
                 $strLabel = $GLOBALS['TL_LANG']['MSC'][$regState] ?? $regState;
 
                 $options['tl_calendar_events_member-'.$arrReg['id']] = \sprintf(
@@ -615,12 +621,12 @@ class EventParticipantEmailController extends AbstractBackendController
     private function setSessionBag(array $arrBag): void
     {
         $session = $this->requestStack->getCurrentRequest()->getSession();
-
         $bagAll = $session->get(self::SESSION_BAG_KEY, []);
 
         if (!isset($bagAll[$this->sid])) {
             // First, create a bag if there isn't already one!
             $this->getSessionBag();
+
             $bagAll = $session->get(self::SESSION_BAG_KEY, []);
         }
 
@@ -631,9 +637,9 @@ class EventParticipantEmailController extends AbstractBackendController
     private function clearSessionBag(): void
     {
         $session = $this->requestStack->getCurrentRequest()->getSession();
-
         $bagAll = $session->get(self::SESSION_BAG_KEY);
         unset($bagAll[$this->sid]);
+
         $bagAll = array_values($bagAll);
 
         $session->set(self::SESSION_BAG_KEY, $bagAll);

@@ -118,6 +118,7 @@ readonly class ParseBackendTemplateListener
 
                     $onClickAttr = \sprintf("if(window.confirm('Der Anmeldestatus dieser Person hat nicht den Status &laquo;BESTÄTIGT&raquo;. Bist du sicher, dass du den Teilnahmestatus ändern willst?')){%s}else{return false}", $matches[4][$k]);
                     $strLink = $matches[0][$k];
+
                     $strLinkNew = str_replace(
                         'onclick="'.$matches[4][$k].'"',
                         \sprintf('onclick="%s"', $onClickAttr),
@@ -136,6 +137,7 @@ readonly class ParseBackendTemplateListener
     {
         // Set adapters
         $inputAdapter = $this->framework->getAdapter(Input::class);
+
         $calendarEventsModelAdapter = $this->framework->getAdapter(CalendarEventsModel::class);
         $calEvent = $calendarEventsModelAdapter->findById($inputAdapter->get('id'));
 

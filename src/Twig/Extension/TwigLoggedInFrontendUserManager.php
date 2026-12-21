@@ -33,6 +33,7 @@ class TwigLoggedInFrontendUserManager extends AbstractExtension
         private readonly TokenChecker $tokenChecker,
     ) {
         $this->framework->initialize();
+
         $this->memberAdapter = $this->framework->getAdapter(MemberModel::class);
         $this->userAdapter = $this->framework->getAdapter(UserModel::class);
     }

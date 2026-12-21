@@ -64,6 +64,7 @@ final class NotifyMemberOnEventRegistration
     {
         try {
             $this->initialize($event);
+
             $notificationId = $this->moduleModel->receiptEventRegistrationNotificationId;
 
             if ($notificationId) {

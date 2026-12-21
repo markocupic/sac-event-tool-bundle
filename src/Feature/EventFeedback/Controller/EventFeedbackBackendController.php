@@ -95,6 +95,7 @@ readonly class EventFeedbackBackendController
         $template->replace('event_instructor', $this->calendarEventsUtil->getMainInstructorName($event));
 
         $eventDates = array_map(static fn ($tstamp): string => date('d.m.Y', (int) $tstamp), $this->calendarEventsUtil->getEventTimestamps($event));
+
         $template->replace('event_date', implode("\r\n", $eventDates), ['multiline' => true]);
 
         $template->replace('date', date('d.m.Y'));

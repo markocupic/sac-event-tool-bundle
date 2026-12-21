@@ -80,7 +80,6 @@ class UserExportHelper
     {
         /** @var Controller $controllerAdapter */
         $controllerAdapter = $this->framework->getAdapter(Controller::class);
-
         $controllerAdapter->loadLanguageFile($tableName);
 
         $headline = [];
@@ -121,6 +120,7 @@ class UserExportHelper
         if ('leiterQualifikation' === $columnName) {
             $this->framework->getAdapter(Controller::class)->loadLanguageFile($tableName);
             $stringUtilAdapter = $this->framework->getAdapter(StringUtil::class);
+
             $qualifications = $stringUtilAdapter->deserialize($record[$columnName] ?? '', true);
             $qualifications = array_map(fn ($item) => $this->translator->trans($tableName.'.refLeiterQualifikation.'.((int) $item), [], 'contao_default'), $qualifications);
 
@@ -282,6 +282,7 @@ class UserExportHelper
                 fn ($v) => $this->framework->getAdapter(StringUtil::class)->revertInputEncoding((string) $v),
                 $record,
             );
+
             $finalRecords[] = $finalRecord;
         }
 

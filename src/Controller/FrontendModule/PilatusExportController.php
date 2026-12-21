@@ -92,18 +92,21 @@ class PilatusExportController extends AbstractPrintExportController
 
         // Generate the filter form
         $this->generateForm($request);
+
         $template->set('form', $this->objForm);
 
         // Course table
         $objPartial = new FrontendTemplate('mod_pilatus_export_events_table_partial');
         $objPartial->eventTable = $this->htmlCourseTable;
         $objPartial->isCourse = true;
+
         $template->set('htmlCourseTable', $objPartial->parse());
 
         // Tour & general event table
         $objPartial = new FrontendTemplate('mod_pilatus_export_events_table_partial');
         $objPartial->eventTable = $this->htmlTourTable;
         $objPartial->isCourse = false;
+
         $template->set('htmlTourTable', $objPartial->parse());
 
         // The event array() courses, tours, generalEvents
@@ -137,6 +140,7 @@ class PilatusExportController extends AbstractPrintExportController
 
         $arrRange = [];
         $arrRange[0] = '---';
+
         // date('Y-m-t') --> t returns the number of days in the month of a given date
         $arrRange[1] = date('Y-m-01', strtotime(($year - 1).'-07-01')).' - '.$dateAdapter->parse('Y-m-t', strtotime(($year - 1).'-10-01'));
         $arrRange[2] = date('Y-m-01', strtotime(($year - 1).'-10-01')).' - '.$dateAdapter->parse('Y-m-t', strtotime(($year - 1).'-11-01'));
@@ -211,6 +215,7 @@ class PilatusExportController extends AbstractPrintExportController
                 $arrRange = explode('|', $request->query->get('timeRange'));
                 $this->startDate = strtotime($arrRange[0]);
                 $this->endDate = strtotime($arrRange[1]);
+
                 $objForm->getWidget('timeRange')->value = $request->query->get('timeRange');
                 $objForm->getWidget('timeRangeStart')->value = '';
                 $objForm->getWidget('timeRangeEnd')->value = '';
@@ -244,6 +249,7 @@ class PilatusExportController extends AbstractPrintExportController
 
                 if ($addError) {
                     $strError = 'Ungültige Datumseingabe. Das Datum muss im Format \'dd.mm.YYYY\' eingegeben werden, und das Startdatum muss zeitlich vor dem Enddatum liegen.';
+
                     $objForm->getWidget('timeRangeStart')->addError($strError);
                     $objForm->getWidget('timeRangeEnd')->addError($strError);
                 }
@@ -326,6 +332,7 @@ class PilatusExportController extends AbstractPrintExportController
                 // KU = Kurs
                 $arrEventType[] = 'KU';
             }
+
             $arrRow['tourType'] = implode(', ', $arrEventType);
 
             // Add row to $arrTour
@@ -341,8 +348,8 @@ class PilatusExportController extends AbstractPrintExportController
     private function getFirstDayOfWeekTimestamp(int $timestamp): int
     {
         $dateAdapter = $this->framework->getAdapter(Date::class);
-
         $date = $dateAdapter->parse('d-m-Y', $timestamp);
+
         $day = \DateTime::createFromFormat('d-m-Y', $date);
         $day->setISODate((int) $day->format('o'), (int) $day->format('W'), 1);
 
@@ -390,6 +397,7 @@ class PilatusExportController extends AbstractPrintExportController
         }
 
         $eventDuration = \count($this->calendarEventsUtil->getEventTimestamps($objEvent));
+
         // !!! Type casting is necessary here
         $span = (int) $calendarAdapter->calculateSpan($this->calendarEventsUtil->getStartTstamp($objEvent), $this->calendarEventsUtil->getEndTstamp($objEvent)) + 1;
 

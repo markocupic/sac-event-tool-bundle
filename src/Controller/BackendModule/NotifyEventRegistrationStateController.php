@@ -266,6 +266,7 @@ class NotifyEventRegistrationStateController
             ];
 
             $emailText = $this->stringUtil->revertInputEncoding($emailText);
+
             $emailSubject = $this->twig->createTemplate(file_get_contents($this->configuration['templatePath']))->render($subjectTokens);
             $emailSubject = $this->stringUtil->revertInputEncoding($emailSubject);
 
@@ -393,6 +394,7 @@ class NotifyEventRegistrationStateController
         // Get event dates as a comma-separated string
         $eventDates = $this->calendarEventsUtil->getEventTimestamps($this->event);
         $df = $this->config->get('dateFormat');
+
         $strDates = implode(
             ', ',
             array_map(

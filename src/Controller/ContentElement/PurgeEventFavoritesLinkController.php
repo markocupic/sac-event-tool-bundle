@@ -49,6 +49,7 @@ class PurgeEventFavoritesLinkController extends AbstractContentElementController
 
         if ($user instanceof FrontendUser) {
             $url = $this->router->generate(PurgeEventFavoritesController::class, [], UrlGeneratorInterface::ABSOLUTE_URL);
+
             $template->set('link', $url);
             $template->set('user', $user->getData());
         }

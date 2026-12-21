@@ -169,15 +169,18 @@ class CsvEventMemberExportController extends AbstractFrontendModuleController
                 case 'executionState':
                 case 'organizers':
                     $this->getContaoAdapter(Controller::class)->loadLanguageFile('tl_calendar_events');
+
                     $arrHeadline[] = $GLOBALS['TL_LANG']['tl_calendar_events'][$field][0] ?? $field;
                     break;
                 case 'phone':
                     $this->getContaoAdapter(Controller::class)->loadLanguageFile('tl_member');
+
                     $arrHeadline[] = $GLOBALS['TL_LANG']['tl_member'][$field][0] ?? $field;
                     break;
 
                 default:
                     $this->getContaoAdapter(Controller::class)->loadLanguageFile('tl_calendar_events_member');
+
                     $arrHeadline[] = $GLOBALS['TL_LANG']['tl_calendar_events_member'][$field][0] ?? $field;
                     break;
             }
@@ -239,6 +242,7 @@ class CsvEventMemberExportController extends AbstractFrontendModuleController
             case 'executionState':
             case 'eventState':
                 $this->getContaoAdapter(Controller::class)->loadLanguageFile('tl_calendar_events');
+
                 $objEvent = $calendarEventsModel->findById($arrEventMember['pid']);
 
                 if (null !== $objEvent) {

@@ -75,6 +75,7 @@ class EventReleaseLevelTransitionVoter extends Voter
 
         $event = $subject->event;
         $targetLevel = $subject->targetLevel;
+
         // The target level must belong to the release level system of the event type (also for admins)
         $package = $this->eventReleaseLevelPolicyPackageModel->findReleaseLevelPolicyPackageModelByEventId($event->id);
 

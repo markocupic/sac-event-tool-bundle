@@ -53,6 +53,7 @@ class CsvDownload
     public function __construct(string $delimiter = ';', string $enclosure = '"', string $endOfLine = "\r\n")
     {
         $this->createWriter();
+
         $this->writer->setEndOfLine($endOfLine);
         $this->writer->setEnclosure($enclosure);
         $this->writer->setDelimiter($delimiter);
@@ -171,6 +172,7 @@ class CsvDownload
 
         $response = new StreamedResponse(status: $status);
         $this->configureResponseHeaders($response, $filename, $headers);
+
         $response->setCallback($this->createContentCallback());
 
         return $response;
@@ -211,6 +213,7 @@ class CsvDownload
 
         // Set the content type
         $contentType = "text/csv; charset=$this->outputEncoding";
+
         $response->headers->set('Content-Type', $contentType);
 
         $response->headers->set('Content-Disposition', $disposition);

@@ -91,6 +91,7 @@ final readonly class ChangeEventReleaseLevelListener
             }
 
             $objEmail = new Email();
+
             // Set the correct transport
             $objEmail->addHeader('X-Transport', $this->mailerTransport['transport_name']);
             $objEmail->from = $this->mailerTransport['sender_email'];
@@ -99,7 +100,6 @@ final readonly class ChangeEventReleaseLevelListener
 
             $objEmail->subject = \sprintf('Neue Freigabestufe (%s) für Event %s.', $objEventReleaseLevel->level, StringUtil::revertInputEncoding($objEvent->title));
             $objEmail->text = $this->parseEmailText($objEvent, UserModel::findById($user->id), $strDirection);
-
             $objEmail->sendTo($recipients);
         }
     }

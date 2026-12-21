@@ -41,6 +41,7 @@ readonly class EventMember
         // Set adapters
         /** @var UserModel $userModelAdapter */
         $userModelAdapter = $this->framework->getAdapter(UserModel::class);
+
         /** @var MemberModel $memberModelAdapter */
         $memberModelAdapter = $this->framework->getAdapter(MemberModel::class);
         $dateAdapter = $this->framework->getAdapter(Date::class);
@@ -143,6 +144,7 @@ readonly class EventMember
                         if ($objMemberModel->isSacMember && !$objMemberModel->disable) {
                             $strIsActiveMember = ' ';
                         }
+
                         $strMemberInSection = '('.$this->calendarEventsUtil->getSectionMembershipAsString($objMemberModel).')';
                     }
                 }
@@ -201,7 +203,6 @@ readonly class EventMember
         $arrInstructors = array_map(
             function ($id): string|null {
                 $userModelAdapter = $this->framework->getAdapter(UserModel::class);
-
                 $objUser = $userModelAdapter->findById($id);
 
                 return $objUser?->name;

@@ -78,6 +78,7 @@ class AboSurveyController extends AbstractContentElementController
         $template->set('year', $year);
         $template->set('start_date', (int) $model->aboSurveyStartDate);
         $template->set('end_date', (int) $model->aboSurveyEndDate);
+
         // Event period: from 00:00 of the start date until 23:59:59 of the end date (rgxp date)
         $eventPeriodStart = AboSurveyPeriod::getStartOfDay((int) $model->aboSurveyEventPeriodStart);
         $eventPeriodEnd = AboSurveyPeriod::getEndOfDay((int) $model->aboSurveyEventPeriodEnd);
@@ -121,7 +122,6 @@ class AboSurveyController extends AbstractContentElementController
     private function getForm(Request $request, FrontendUser $user, int $year): Form
     {
         $form = new Form('form-abo-survey-'.$year, Request::METHOD_POST);
-
         $form->addContaoHiddenFields();
         $form->setAction($request->getUri());
 
@@ -170,6 +170,7 @@ class AboSurveyController extends AbstractContentElementController
             $eventOrganizer = (string) $form->fetch('eventOrganizer');
             $previousAboType = (string) $form->fetch('previousAboType');
             $aboType = (string) $form->fetch('aboType');
+
             $notice = trim((string) $form->fetch('notice'));
 
             if (\in_array($eventOrganizer, $eventOrganizers, true) && \in_array($previousAboType, AboSurveyAboType::ALL, true) && \in_array($aboType, AboSurveyAboType::ALL, true)) {

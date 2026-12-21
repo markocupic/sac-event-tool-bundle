@@ -110,11 +110,16 @@ class UpcomingEventsController extends AbstractController
 
         // Add channel fields Add an atom link
         $rss->addChannelField(
-            new Item('atom:link', '', [], [
-                'href' => $this->environment->get('base').$filePath,
-                'rel' => 'self',
-                'type' => 'application/rss+xml',
-            ]),
+            new Item(
+                'atom:link',
+                '',
+                [],
+                [
+                    'href' => $this->environment->get('base').$filePath,
+                    'rel' => 'self',
+                    'type' => 'application/rss+xml',
+                ],
+            ),
         );
 
         $rss->addChannelField(
@@ -228,7 +233,6 @@ class UpcomingEventsController extends AbstractController
     private function getEvents(int $section, int $limit): Result|null
     {
         $qb = $this->connection->createQueryBuilder();
-
         $qb->select('id')
             ->from('tl_event_organizer', 't')
             ->where($qb->expr()->like('t.belongsToOrganization', $qb->expr()->literal('%'.$section.'%')))

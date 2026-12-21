@@ -128,7 +128,6 @@ class EventListController extends AbstractFrontendModuleController
     {
         /** @var StringUtil $stringUtilAdapter */
         $stringUtilAdapter = $this->getContaoAdapter(StringUtil::class);
-
         $picture = $stringUtilAdapter->deserialize($model->imgSize, true);
 
         if (isset($picture[2]) && is_numeric($picture[2])) {
@@ -201,6 +200,7 @@ class EventListController extends AbstractFrontendModuleController
     private function handleFavoriteEventToggle(FrontendUser $user, Request $request): void
     {
         $eventId = (int) $request->request->get('eventId');
+
         $id = $this->connection->fetchOne(
             'SELECT id FROM tl_favored_events WHERE eventId = ? AND memberId = ?',
             [$eventId, $user->id],

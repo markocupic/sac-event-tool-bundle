@@ -70,9 +70,7 @@ class EventRegistrationListGeneratorDocx
                 $objEvent->id,
                 EventSubscriptionState::SUBSCRIPTION_ACCEPTED,
             ],
-            [
-                'order' => 'tl_calendar_events_member.lastname, tl_calendar_events_member.firstname',
-            ],
+            ['order' => 'tl_calendar_events_member.lastname, tl_calendar_events_member.firstname'],
         );
 
         if (null === $objEventMember) {

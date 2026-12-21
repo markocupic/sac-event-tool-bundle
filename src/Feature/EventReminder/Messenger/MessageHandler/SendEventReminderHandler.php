@@ -135,9 +135,12 @@ class SendEventReminderHandler
     private function getTokens(CalendarEventsModel $event, CalendarModel $calendar, array $participants): array
     {
         $instructors = $this->personProvider->getInstructors($event);
+
         $mainInstructor = $this->recipientResolver->getMainInstructor($instructors, $this->personProvider->getFlaggedMainInstructor($event));
         $coInstructors = $this->recipientResolver->getCoInstructors($instructors, $mainInstructor);
+
         $registrationCoordinator = $this->personProvider->getRegistrationCoordinator($event);
+
         $contact = $this->recipientResolver->getContact($mainInstructor, $registrationCoordinator);
         $recipients = $this->recipientResolver->resolve($contact, $instructors, array_map(static fn (Participant $p): string => $p->email, $participants));
 
@@ -145,6 +148,7 @@ class SendEventReminderHandler
 
         foreach ($event->row() as $key => $value) {
             $snake = $this->camelToSnake($key);
+
             $tokens["event_$snake"] = $value;
             $tokens["event_raw_$snake"] = $value;
         }

@@ -63,6 +63,7 @@ class TwigSchemaOrgDataManager extends AbstractExtension
         $jsonLd['tourguide'] = implode(', ', $this->calendarEventsUtil->getInstructorNamesAsArray($model));
 
         $mainSection = $this->sacevtSectionName;
+
         $organizers = array_map(
             static fn ($el) => $mainSection.': '.$el,
             $this->calendarEventsUtil->getEventOrganizersAsArray($model, 'title'),

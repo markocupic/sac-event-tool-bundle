@@ -139,6 +139,7 @@ class EventRegistrationCreator
 
         $data['contaoMemberId'] = $memberModel->id;
         $data['eventName'] = $eventModel->title;
+
         // Parent record (ptable tl_calendar_events)
         $data['pid'] = $eventModel->id;
         $data['dateAdded'] = $now;
@@ -147,6 +148,7 @@ class EventRegistrationCreator
         $data['stateOfSubscription'] = $this->resolveSubscriptionState($eventModel);
         $data['bookingType'] = BookingType::ONLINE_FORM;
         $data['sectionId'] = $memberModel->sectionId;
+
         // tl_member.sacMemberId is NULL if the member has no SAC member id; the registration stores 0
         $data['sacMemberId'] = (int) ($data['sacMemberId'] ?? 0);
 

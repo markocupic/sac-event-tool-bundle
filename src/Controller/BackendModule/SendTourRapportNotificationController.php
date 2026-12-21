@@ -258,6 +258,7 @@ class SendTourRapportNotificationController extends AbstractBackendController
         $messageKey = $isHttpClientException ? 'ERR.evt_strn_cloudconvConversionCreditUsedUp' : 'ERR.evt_strn_cloudconvUnexpectedError';
         $message = $this->translator->trans($messageKey, [$documentName], 'contao_default');
         $this->message->addError($message);
+
         $this->notifyAdminOnError($e, $rapport_id);
     }
 
@@ -341,6 +342,7 @@ class SendTourRapportNotificationController extends AbstractBackendController
     {
         if (!$this->uriSigner->check($request->getRequestUri())) {
             $this->message->addError($this->translator->trans('ERR.evt_strn_linkExpired', [], 'contao_default'));
+
             $this->redirectToRefererPage($request);
         }
     }
@@ -465,8 +467,8 @@ class SendTourRapportNotificationController extends AbstractBackendController
 
         if ($form->validate()) {
             $recipients = $form->getWidget('recipients')->value;
-            $form->getWidget('recipients')->value = str_replace(' ', '', $recipients);
 
+            $form->getWidget('recipients')->value = str_replace(' ', '', $recipients);
             $form->setIsSubmitted(true);
 
             return $form;
@@ -515,6 +517,7 @@ class SendTourRapportNotificationController extends AbstractBackendController
     private function sendEmail(Request $request, Form $form, UserModel $biller, \SplFileObject $rapportFile, \SplFileObject $invoiceFile): bool
     {
         $objEmail = new Email();
+
         // Set the correct transport
         $objEmail->addHeader('X-Transport', $this->mailerTransport['transport_name']);
         $objEmail->fromName = html_entity_decode($this->mailerTransport['sender_name']);
@@ -523,7 +526,6 @@ class SendTourRapportNotificationController extends AbstractBackendController
 
         $objEmail->subject = html_entity_decode((string) $request->request->get('subject'));
         $objEmail->text = html_entity_decode((string) $request->request->get('text'));
-
         $objEmail->attachFile($rapportFile->getRealPath());
         $objEmail->attachFile($invoiceFile->getRealPath());
 
@@ -613,12 +615,12 @@ class SendTourRapportNotificationController extends AbstractBackendController
     private function setSessionBag(array $arrBag): void
     {
         $session = $this->requestStack->getCurrentRequest()->getSession();
-
         $bagAll = $session->get(self::SESSION_BAG_KEY, []);
 
         if (!isset($bagAll[$this->sid])) {
             // First, create a session bag if there isn't already one!
             $this->getSessionBag();
+
             $bagAll = $session->get(self::SESSION_BAG_KEY, []);
         }
 
@@ -629,9 +631,9 @@ class SendTourRapportNotificationController extends AbstractBackendController
     private function clearSessionBag(): void
     {
         $session = $this->requestStack->getCurrentRequest()->getSession();
-
         $bagAll = $session->get(self::SESSION_BAG_KEY);
         unset($bagAll[$this->sid]);
+
         $bagAll = array_values($bagAll);
 
         $session->set(self::SESSION_BAG_KEY, $bagAll);
@@ -645,6 +647,7 @@ class SendTourRapportNotificationController extends AbstractBackendController
         if ($adminEmail && $adminName) {
             $email = new Email();
             $email->subject = 'Could not send tour report notification due to an error.';
+
             $email->text = implode("\r\n\r\n", [
                 'Backend User: '.$this->getUser()->getUserIdentifier(),
                 'Rapport ID: '.$rapport_id,
@@ -654,6 +657,7 @@ class SendTourRapportNotificationController extends AbstractBackendController
                 'Line: '.$e->getLine(),
                 'Stack trace: '."\r\n".$e->getTraceAsString(),
             ]);
+
             $email->fromName = $adminName;
             $email->from = $adminEmail;
             $email->sendTo($adminEmail);

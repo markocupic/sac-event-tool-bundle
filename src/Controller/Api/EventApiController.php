@@ -123,6 +123,7 @@ class EventApiController extends AbstractController
 
                     foreach ($fields as $key) {
                         $value = $this->calendarEventsUtil->getEventData($objEvent, $key);
+
                         // $key may contain a query string: eventImage?size=5
                         $parts = explode('?', $key, 2);
                         $key = $parts[0];
@@ -268,7 +269,6 @@ class EventApiController extends AbstractController
         $blnIgnoreDate = false;
 
         $qb = $this->connection->createQueryBuilder();
-
         $qb->select('id')
             ->from('tl_calendar_events', 't')
             ->where('t.published = :published')
@@ -326,7 +326,6 @@ class EventApiController extends AbstractController
             }
 
             $qb2 = $this->connection->createQueryBuilder();
-
             $qb2->select('pid')
                 ->from('tl_calendar_events_instructor', 't')
                 ->where('t.userId = :instructorId')
@@ -383,6 +382,7 @@ class EventApiController extends AbstractController
 
                 $orExpressions[] = $qb->expr()->like('t.title', ":needle$i");
                 $orExpressions[] = $qb->expr()->like('t.teaser', ":needle$i");
+
                 $qb->setParameter("needle$i", '%'.$safeNeedle.'%');
 
                 // Check if search expression is the name of an instructor
@@ -405,6 +405,7 @@ class EventApiController extends AbstractController
                             ->where('t2.userId = :qbStInstructorId'.$instructorId)
                             ->getSQL(),
                     );
+
                     $qb->setParameter('qbStInstructorId'.$instructorId, $instructorId, Types::INTEGER);
                 }
 
@@ -472,6 +473,7 @@ class EventApiController extends AbstractController
         // Filter by course type (multiselect)
         if (!empty($params['courseType']) && \is_array($params['courseType'])) {
             $courseTypeIds = $params['courseType'];
+
             $qb->andWhere($qb->expr()->in('t.courseTypeLevel1', ':ids'));
             $qb->setParameter('ids', $courseTypeIds, ArrayParameterType::INTEGER);
         }
@@ -482,8 +484,10 @@ class EventApiController extends AbstractController
 
             if (!empty($strId)) {
                 $safeCourseId = addcslashes($strId, '%_\\');
+
                 $qb->andWhere($qb->expr()->like('t.courseId', ':courseId'));
                 $qb->setParameter('courseId', '%'.$safeCourseId.'%');
+
                 $blnIgnoreDate = true;
             }
         }
@@ -502,12 +506,14 @@ class EventApiController extends AbstractController
 
             $qb->andWhere('t.id = :eventId');
             $qb->setParameter('eventId', $eventId, Types::INTEGER);
+
             $blnIgnoreDate = true;
         }
 
         if (!$blnIgnoreDate) {
             if ($params['getUpcoming'] || (empty($params['dateStart']) && empty($params['dateEnd']))) {
                 $tstampStart = strtotime('today');
+
                 $qb->andWhere($qb->expr()->gte('t.startDate', ':tstampStart'));
                 $qb->setParameter('tstampStart', $tstampStart, Types::INTEGER);
             } else {

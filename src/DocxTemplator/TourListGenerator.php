@@ -157,6 +157,7 @@ class TourListGenerator extends AbstractController
         $templateProcessor->setValue('count_results', 0 === \count($arrIds) ? 'keine' : (string) \count($arrIds), 1);
 
         $templateProcessor->cloneBlock('BLOCK_EVENT', \count($arrIds), true, true);
+
         $index_outer = 0;
 
         foreach ($arrIds as $eventId) {
@@ -207,6 +208,7 @@ class TourListGenerator extends AbstractController
             // tour guide
             $strMainInstructor = implode(', ', $this->calendarEventsUtil->getInstructorNamesAsArray($event, ['includeHidden' => false]));
             $strMainInstructor = \strlen($strMainInstructor) ? $strMainInstructor : '---';
+
             $templateProcessor->setValue('tour_guide_#'.$index_outer, $this->prepareString(' '.$strMainInstructor.' '), 1);
 
             // public transport event

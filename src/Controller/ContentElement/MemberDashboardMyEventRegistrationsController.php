@@ -201,7 +201,6 @@ class MemberDashboardMyEventRegistrationsController extends AbstractContentEleme
             $item['event'] = $eventModel->row();
             $item['event']['eventUrl'] = $this->contentUrlGenerator->generate($eventModel, [], UrlGeneratorInterface::ABSOLUTE_URL);
             $item['event']['dateSpan'] = $this->calendarEventsUtil->getEventPeriod($eventModel, 'd.m.Y');
-
             $item['registration'] = $regModel->row();
             $item['registration']['unsubscribeUrl'] = null !== $unsubscribePageUrl ? $this->buildUnsubscribeUrl($regModel, $unsubscribePageUrl, $request) : null;
 
@@ -252,12 +251,14 @@ class MemberDashboardMyEventRegistrationsController extends AbstractContentEleme
 
         if ($messageAdapter->hasInfo()) {
             $session = $request->getSession()->getFlashBag()->get('contao.FE.info');
+
             $template->set('hasInfoMessage', true);
             $template->set('infoMessage', $session[0]);
         }
 
         if ($messageAdapter->hasError()) {
             $session = $request->getSession()->getFlashBag()->get('contao.FE.error');
+
             $template->set('hasErrorMessage', true);
             $template->set('errorMessage', $session[0]);
             $template->set('errorMessages', $session);

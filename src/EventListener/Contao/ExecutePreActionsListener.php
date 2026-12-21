@@ -107,8 +107,10 @@ class ExecutePreActionsListener
         if ('editAllNavbarHandler' === $strAction) {
             if ('getSessionData' === $request->request->get('subaction')) {
                 $strTable = $request->query->get('table', '_default');
+
                 $session = $this->requestStack->getSession();
                 $bag = $session->all();
+
                 $arrChecked = $bag['editAllHelper'][$strTable] ?? [];
 
                 $json = [];
@@ -122,12 +124,15 @@ class ExecutePreActionsListener
 
             if ('saveSessionData' === $request->request->get('subaction')) {
                 $strTable = $request->query->get('table', '_default');
+
                 $arrChecked = $request->request->all()['checkedItems'];
                 $arrChecked = empty($arrChecked) ? [] : $arrChecked;
 
                 $session = $this->requestStack->getSession();
+
                 $bag = $session->all();
                 $bag['editAllHelper'][$strTable] = $arrChecked;
+
                 $session->replace($bag);
 
                 $json = [];

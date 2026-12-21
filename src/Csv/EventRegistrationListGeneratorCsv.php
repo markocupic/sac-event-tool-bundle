@@ -112,6 +112,7 @@ class EventRegistrationListGeneratorCsv
         // Create the file name from the sanitized event title
         $slugger = new AsciiSlugger('de');
         $eventTitle = $slugger->slug($event->title, '_')->lower()->toString();
+
         $filename = \sprintf($this->sacevtEventMemberListFileNamePattern, $eventTitle, 'csv');
 
         return $csv->createStreamedResponse($filename)->send();

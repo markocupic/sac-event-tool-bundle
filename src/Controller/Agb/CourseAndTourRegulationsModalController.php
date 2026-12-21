@@ -56,12 +56,8 @@ class CourseAndTourRegulationsModalController extends AbstractController
             if (isset($eventOrganizers[0])) {
                 $arrOrganizer = $this->connection->fetchAssociative(
                     'SELECT * FROM tl_event_organizer WHERE id = ?',
-                    [
-                        $eventOrganizers[0],
-                    ],
-                    [
-                        Types::INTEGER,
-                    ],
+                    [$eventOrganizers[0]],
+                    [Types::INTEGER],
                 );
 
                 if ($arrOrganizer) {
@@ -82,9 +78,7 @@ class CourseAndTourRegulationsModalController extends AbstractController
                             if ($this->validator->isBinaryUuid($arrOrganizer[$prefix.'RegulationSRC'])) {
                                 $arrFile = $this->connection->fetchAssociative(
                                     'SELECT * FROM tl_files WHERE uuid = ?',
-                                    [
-                                        $arrOrganizer[$prefix.'RegulationSRC'],
-                                    ],
+                                    [$arrOrganizer[$prefix.'RegulationSRC']],
                                 );
 
                                 if (false !== $arrFile && !empty($arrFile['path'])) {

@@ -160,6 +160,7 @@ class MemberToUserSync
         );
 
         $this->syncLog['log'][] = $message;
+
         $this->log($message);
     }
 
@@ -182,6 +183,7 @@ class MemberToUserSync
         );
 
         $this->syncLog['log'][] = $message;
+
         $this->log($message);
     }
 

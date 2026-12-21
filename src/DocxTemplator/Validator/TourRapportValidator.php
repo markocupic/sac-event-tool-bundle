@@ -44,6 +44,7 @@ readonly class TourRapportValidator
     public function checkEventRapportHasFilledOutFully(CalendarEventsInstructorInvoiceModel $eventInvoice): void
     {
         $event = $this->getEventFromInvoice($eventInvoice);
+
         $this->validateBiller($eventInvoice);
         $this->validateTourReportCompleteness($event);
     }
@@ -78,6 +79,7 @@ readonly class TourRapportValidator
     private function validateBiller(CalendarEventsInstructorInvoiceModel $eventInvoice): void
     {
         $userId = $eventInvoice->userPid;
+
         $userAdapter = $this->framework->getAdapter(UserModel::class);
         $biller = $userAdapter->findById($userId);
 

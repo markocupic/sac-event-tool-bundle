@@ -132,6 +132,7 @@ class MemberDashboardPastEventsController extends AbstractFrontendModuleControll
             if (EventType::COURSE === $event['eventType']) {
                 $event['downloadCourseConfirmationLink'] = $frontendAdapter->addToUrl('do=download_course_certificate&amp;id='.$event['registrationId']);
             }
+
             $arrEvents[] = $event;
         }
 
@@ -262,6 +263,7 @@ class MemberDashboardPastEventsController extends AbstractFrontendModuleControll
         if ($messageAdapter->hasError()) {
             $template->set('hasErrorMessage', true);
             $message = $session->getFlashBag()->get('contao.FE.error');
+
             $template->set('errorMessage', $message[0]);
             $template->set('errorMessages', $message);
         }

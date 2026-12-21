@@ -360,15 +360,18 @@ class EventPdfGenerator
         $command = [
             $this->typstBinary,
             'compile',
-            '--jobs', (string) max(1, $this->typstJobs),
-            '--root', $workDir,
-            '--font-path', Path::join(self::TEMPLATE_DIR, 'fonts'),
+            '--jobs',
+            (string) max(1, $this->typstJobs),
+            '--root',
+            $workDir,
+            '--font-path',
+            Path::join(self::TEMPLATE_DIR, 'fonts'),
             '--ignore-system-fonts',
             Path::join($workDir, $template),
             $outputPath,
         ];
 
-        $timeoutBinary = 'Windows' === \PHP_OS_FAMILY ? null : (new ExecutableFinder())->find('timeout');
+        $timeoutBinary = 'Windows' === PHP_OS_FAMILY ? null : (new ExecutableFinder())->find('timeout');
 
         if (null !== $timeoutBinary) {
             array_unshift($command, $timeoutBinary, '--kill-after=5', (string) $timeout);
@@ -391,6 +394,7 @@ class EventPdfGenerator
                 }
 
                 usleep(250000);
+
                 $waited += 0.25;
             }
 
@@ -409,12 +413,15 @@ class EventPdfGenerator
      */
     private function getHash(array $data): string
     {
-        return hash('xxh128', implode('|', [
-            json_encode($data, JSON_THROW_ON_ERROR),
-            hash_file('xxh128', Path::join(self::TEMPLATE_DIR, 'event_pdf.typ')),
-            hash_file('xxh128', Path::join(self::TEMPLATE_DIR, self::LAYOUT)),
-            hash_file('xxh128', $this->getLogoPath()),
-        ]));
+        return hash(
+            'xxh128',
+            implode('|', [
+                json_encode($data, JSON_THROW_ON_ERROR),
+                hash_file('xxh128', Path::join(self::TEMPLATE_DIR, 'event_pdf.typ')),
+                hash_file('xxh128', Path::join(self::TEMPLATE_DIR, self::LAYOUT)),
+                hash_file('xxh128', $this->getLogoPath()),
+            ]),
+        );
     }
 
     private function getQrCode(string $url): string

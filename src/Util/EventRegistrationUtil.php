@@ -40,8 +40,8 @@ class EventRegistrationUtil
         $state = $this->translator->trans('MSC.'.$registrationModel->stateOfSubscription, [], 'contao_default');
 
         $stringUtil = $this->framework->getAdapter(StringUtil::class);
-
         $strAlt = $stringUtil->specialchars($registrationModel->stateOfSubscription);
+
         $strAttributes = \sprintf('title="%s"', $stringUtil->specialchars($state));
 
         return $this->framework->getAdapter(Image::class)->getHtml($icon, $strAlt, $strAttributes);

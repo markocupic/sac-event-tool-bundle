@@ -62,10 +62,13 @@ class EventReleaseLevelPolicyUniqueLevelMigration extends AbstractMigration
         if ([] !== $duplicates) {
             $list = array_map(static fn (array $row): string => \sprintf('release level system (pid) %d: level %d (%dx)', $row['pid'], $row['level'], $row['count']), $duplicates);
 
-            return $this->createResult(false, \sprintf(
-                'tl_event_release_level_policy contains duplicate levels, the unique index (pid, level) cannot be created: %s. Fix the levels in the back end and run the migration again.',
-                implode('; ', $list),
-            ));
+            return $this->createResult(
+                false,
+                \sprintf(
+                    'tl_event_release_level_policy contains duplicate levels, the unique index (pid, level) cannot be created: %s. Fix the levels in the back end and run the migration again.',
+                    implode('; ', $list),
+                ),
+            );
         }
 
         return $this->createResult(true, 'tl_event_release_level_policy: column "level" is now nullable, level 0 has been replaced by NULL.');

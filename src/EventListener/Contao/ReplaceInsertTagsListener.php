@@ -68,6 +68,7 @@ class ReplaceInsertTagsListener
                 if (isset($elements[2])) {
                     $params = $elements[2];
                 }
+
                 $objPage = $pageModelAdapter->findByIdOrAlias($elements[1]);
 
                 if (null !== $objPage) {

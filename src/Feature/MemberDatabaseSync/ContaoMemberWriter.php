@@ -137,12 +137,8 @@ final class ContaoMemberWriter
                     'password' => $this->getRandomPasswordHash(),
                     'tstamp' => time(),
                 ],
-                [
-                    'id' => $id,
-                ],
-                [
-                    'id' => Types::INTEGER,
-                ],
+                ['id' => $id],
+                ['id' => Types::INTEGER],
             );
         }
     }

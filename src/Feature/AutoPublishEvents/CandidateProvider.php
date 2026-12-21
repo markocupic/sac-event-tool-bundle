@@ -63,6 +63,7 @@ class CandidateProvider
 
         foreach ($events as $event) {
             $eventId = (int) $event['id'];
+
             // Titles are stored input-encoded (e.g. &#40; for an opening bracket)
             $title = StringUtil::revertInputEncoding((string) $event['title']);
             $eventType = (string) $event['eventType'];

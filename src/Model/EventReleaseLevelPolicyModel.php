@@ -40,6 +40,7 @@ class EventReleaseLevelPolicyModel extends Model
             if (null !== $eventReleasePackageModel) {
                 $arrColumns = [static::$strTable.'.pid=?'];
                 $arrColumns[] = static::$strTable.'.level>?';
+
                 $arrInt = [$eventReleasePackageModel->id, $eventReleaseLevelModel->level];
                 $arrOpt = ['order' => 'tl_event_release_level_policy.level ASC'];
                 $objModel = static::findOneBy($arrColumns, $arrInt, $arrOpt);
@@ -80,6 +81,7 @@ class EventReleaseLevelPolicyModel extends Model
         $options = [
             'order' => 'level ASC',
         ];
+
         $objReleaseLevelModel = static::findOneBy(['tl_event_release_level_policy.pid=?'], [$objEventReleaseLevelPolicyPackageModel->id], $options);
 
         if (null === $objReleaseLevelModel) {
@@ -118,6 +120,7 @@ class EventReleaseLevelPolicyModel extends Model
         $options = [
             'order' => 'level DESC',
         ];
+
         $objReleaseLevelModel = static::findOneBy(['tl_event_release_level_policy.pid=?'], [$objEventReleaseLevelPolicyPackageModel->id], $options);
 
         if (null === $objReleaseLevelModel) {
@@ -139,6 +142,7 @@ class EventReleaseLevelPolicyModel extends Model
             if (null !== $eventReleasePackageModel) {
                 $arrColumns = [static::$strTable.'.pid=?'];
                 $arrColumns[] = static::$strTable.'.level<?';
+
                 $arrInt = [$eventReleasePackageModel->id, $eventReleaseLevelModel->level];
                 $arrOpt = ['order' => 'tl_event_release_level_policy.level DESC'];
                 $objModel = static::findOneBy($arrColumns, $arrInt, $arrOpt);
@@ -171,8 +175,10 @@ class EventReleaseLevelPolicyModel extends Model
     public static function findOneByPidAndLevel($pid, $level = null): static|null
     {
         $t = static::$strTable;
+
         $arrColumns = [];
         $arrColumns[] = "$t.pid=? AND  $t.level=?";
+
         $arrVars = [$pid, $level];
 
         return static::findOneBy($arrColumns, $arrVars, []);
@@ -187,8 +193,10 @@ class EventReleaseLevelPolicyModel extends Model
         }
 
         $t = static::$strTable;
+
         $arrColumns = [];
         $arrColumns[] = "$t.id=?";
+
         $arrVars = [$event->eventReleaseLevel];
 
         return static::findOneBy($arrColumns, $arrVars, []);

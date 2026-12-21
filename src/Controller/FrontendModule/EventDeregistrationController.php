@@ -98,6 +98,7 @@ class EventDeregistrationController extends AbstractFrontendModuleController
     {
         // Load language file
         $this->getContaoAdapter(Controller::class)->loadLanguageFile('tl_calendar_events_member');
+
         $registration = $event->getRegistration();
 
         $calendarEvent = $event->getEvent();
@@ -410,12 +411,14 @@ class EventDeregistrationController extends AbstractFrontendModuleController
 
         if ($messageAdapter->hasInfo()) {
             $session = $request->getSession()->getFlashBag()->get('contao.FE.info');
+
             $template->set('hasInfoMessage', true);
             $template->set('infoMessage', $session[0]);
         }
 
         if ($messageAdapter->hasError()) {
             $session = $request->getSession()->getFlashBag()->get('contao.FE.error');
+
             $template->set('hasErrorMessage', true);
             $template->set('errorMessage', $session[0]);
             $template->set('errorMessages', $session);

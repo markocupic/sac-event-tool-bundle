@@ -1355,6 +1355,7 @@ class CalendarEventsUtil
             'includeDisabled' => false,
             'includeHidden' => true,
         ]);
+
         $resolver->setAllowedValues('includeDisabled', [true, false]);
         $resolver->setAllowedValues('includeHidden', [true, false]);
 

@@ -40,7 +40,6 @@ final class TempMemberTableManager
         $this->drop();
 
         $table = new Table(self::TABLE_NAME);
-
         $table->addColumn('id', 'integer', ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
         $table->addColumn('sacMemberId', 'integer', ['notnull' => true, 'unsigned' => true, 'default' => 0]);
         $table->addColumn('username', 'string', ['length' => 256, 'default' => '']);

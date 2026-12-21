@@ -118,12 +118,14 @@ class MemberDashboardDeleteProfileController extends AbstractFrontendModuleContr
 
                 if ('true' !== $request->request->get('deleteProfile')) {
                     $blnHasError = true;
+
                     $formField1 = $form->getWidget('deleteProfile');
                     $formField1->addError('Falsche Eingabe. Das Profil konnte nicht gelöscht werden.');
                 }
 
                 if ($request->request->get('sacMemberId') !== (string) $this->user->sacMemberId) {
                     $blnHasError = true;
+
                     $formField2 = $form->getWidget('sacMemberId');
                     $formField2->addError('Das Profil konnte nicht gelöscht werden. Die Mitgliedernummer ist falsch.');
                 }
@@ -148,12 +150,14 @@ class MemberDashboardDeleteProfileController extends AbstractFrontendModuleContr
         $messageAdapter = $this->getContaoAdapter(Message::class);
 
         $session = $request->getSession();
+
         $template->set('hasInfoMessages', false);
         $template->set('hasErrorMessages', false);
 
         if ($messageAdapter->hasInfo()) {
             $template->set('hasInfoMessage', true);
             $bag = $session->getFlashBag()->get('contao.FE.info');
+
             $template->set('infoMessage', $bag[0]);
             $template->set('infoMessages', $bag);
         }
@@ -161,6 +165,7 @@ class MemberDashboardDeleteProfileController extends AbstractFrontendModuleContr
         if ($messageAdapter->hasError()) {
             $template->set('hasErrorMessage', true);
             $bag = $session->getFlashBag()->get('contao.FE.error');
+
             $template->set('errorMessage', $bag[0]);
             $template->set('errorMessages', $bag);
         }

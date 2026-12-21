@@ -90,12 +90,15 @@ readonly class Event
             } else {
                 $strFormat = 'd.m.';
             }
+
             $arrEventDates[] = date($strFormat, (int) $v);
         }
+
         $strEventDuration = implode(', ', $arrEventDates);
 
         // Get tour profile
         $arrTourProfile = $this->calendarEventsUtil->getTourProfileAsArray($objEvent);
+
         $strTourProfile = implode("\r\n", $arrTourProfile);
         $strTourProfile = str_replace('Tag: ', 'Tag:'."\r\n", $strTourProfile);
 
@@ -183,6 +186,7 @@ readonly class Event
                     ++$countDivers;
                 }
             }
+
             // Reset Contao model collection
             $objEventMember->reset();
         }
@@ -219,10 +223,13 @@ readonly class Event
         }
 
         $transport = $calendarEventsJourneyModel->findById($objEvent->journey)->title ?? 'keine Angabe';
+
         $objPhpWord->replace('eventTransport', $this->prepareString($transport));
         $objPhpWord->replace('eventCanceled', EventState::STATE_CANCELED === $objEvent->eventState ? 'Ja' : 'Nein');
         $objPhpWord->replace('eventHasExecutedLikePredicted', EventExecutionState::STATE_EXECUTED_LIKE_PREDICTED === $objEvent->executionState ? 'Ja' : 'Nein');
+
         $substitutionText = '' !== $objEvent->eventSubstitutionText ? $objEvent->eventSubstitutionText : '---';
+
         $objPhpWord->replace('eventSubstitutionText', $this->prepareString($substitutionText));
         $objPhpWord->replace('eventDuration', $this->prepareString($objEventInvoice->eventDuration));
 
@@ -230,14 +237,18 @@ readonly class Event
         $objPhpWord->replace('eventInstructorName', $this->prepareString($objBiller->name));
         $objPhpWord->replace('eventInstructorStreet', $this->prepareString($objBiller->street));
         $objPhpWord->replace('eventInstructorPostalCity', $this->prepareString($objBiller->postal.' '.$objBiller->city));
+
         $strPhone = implode("\n", array_filter([$objBiller->mobile, $objBiller->phone]));
         $strPhone = !empty($strPhone) ? $strPhone : '---';
+
         $objPhpWord->replace('eventInstructorPhone', $this->prepareString($strPhone), ['multiline' => true]);
         $objPhpWord->replace('countParticipants', $this->prepareString($countParticipants + $countInstructors));
         $objPhpWord->replace('countMale', $this->prepareString($countMale));
         $objPhpWord->replace('countFemale', $this->prepareString($countFemale));
         $objPhpWord->replace('countDivers', $this->prepareString($countDivers));
+
         $ageGroupText = \sprintf('(Teilnehmende: %d J+S, %d Jugend, %d über 22 Jahre)', ...array_values($ageDistributionCounter));
+
         $objPhpWord->replace('ageDistribution', $this->prepareString($ageGroupText));
         $objPhpWord->replace('weatherConditions', $this->prepareString($objEvent->tourWeatherConditions));
         $objPhpWord->replace('avalancheConditions', $this->prepareString($GLOBALS['TL_LANG']['tl_calendar_events'][$objEvent->tourAvalancheConditions][0]));
@@ -260,7 +271,7 @@ readonly class Event
                 $carTaxes = (0.6 * abs($objEventInvoice->carTaxesKm) + abs($objEventInvoice->roadTaxes)) * abs($objEventInvoice->countCars);
 
                 if ($countParticipantsTotal - abs($objEventInvoice->privateArrival) > 0) {
-                    $carTaxes = $carTaxes / ($countParticipantsTotal - abs($objEventInvoice->privateArrival));
+                    $carTaxes /= $countParticipantsTotal - abs($objEventInvoice->privateArrival);
                 }
             }
         }
@@ -278,6 +289,7 @@ readonly class Event
             -abs($objEventInvoice->revenueForSection),
             $carTaxes,
         ]);
+
         $objPhpWord->replace('totalCosts', $this->prepareString(ceil($totalCosts)));
 
         // Revenue for the section

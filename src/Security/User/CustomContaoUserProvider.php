@@ -59,7 +59,6 @@ class CustomContaoUserProvider extends ContaoUserProvider
             if (false !== $username) {
                 /** @var User $adapter */
                 $adapter = $this->framework->getAdapter($this->userClass);
-
                 $user = $adapter->loadUserByIdentifier($username);
 
                 if (is_a($user, $this->userClass)) {
