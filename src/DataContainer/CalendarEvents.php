@@ -833,6 +833,7 @@ class CalendarEvents
     public function listInstructors(): array
     {
         $options = [];
+
         $result = $this->connection->executeQuery(
             'SELECT id,firstname,lastname,city FROM tl_user WHERE disable = 0 AND (stop = "" OR stop > ?) && lastname != "" && firstname != "" ORDER BY lastname',
             [time()],
@@ -963,35 +964,28 @@ class CalendarEvents
 
         $date = $this->formatEventDate($arrRow, (int) $span);
 
-        // Published icon
-        if ($arrRow['published']) {
-            $icon = $this->image->getHtml('visible.svg', $GLOBALS['TL_LANG']['MSC']['published'], 'title="'.$GLOBALS['TL_LANG']['MSC']['published'].'"');
-        } else {
-            $icon = $this->image->getHtml('invisible.svg', $GLOBALS['TL_LANG']['MSC']['unpublished'], 'title="'.$GLOBALS['TL_LANG']['MSC']['unpublished'].'"');
-        }
-
         // Main instructor
-        $strAuthor = '';
+        $authorText = '';
         $mainInstructor = $this->userModel->findById($arrRow['mainInstructor']);
 
         if (null !== $mainInstructor) {
-            $strAuthor = ' <span style="color:#b3b3b3;padding-left:3px">[Hauptleiter: '.$this->stringUtil->specialchars($mainInstructor->name).']</span><br>';
+            $authorText = ' <span style="color:#b3b3b3;padding-left:3px">[Hauptleiter: '.$this->stringUtil->specialchars($mainInstructor->name).']</span><br>';
         }
 
         // Registration badges
-        $strRegistrations = $this->calendarEventsUtil->getSubscriptionStateBadges($event);
+        $registrationsText = $this->calendarEventsUtil->getSubscriptionStateBadges($event);
 
-        if ('' !== $strRegistrations) {
-            $strRegistrations = '<br>'.$strRegistrations;
+        if ('' !== $registrationsText) {
+            $registrationsText = '<br>'.$registrationsText;
         }
 
         // Release level
-        $strLevel = '';
+        $levelText = '';
         $currentLevel = $this->eventReleaseLevelPolicyModel->findById($arrRow['eventReleaseLevel']);
 
         if (null !== $currentLevel) {
-            $strLevel = \sprintf(
-                '<span class="release-level-%d text-decoration-underline" title="Freigabestufe: %s">FS: %s</span> ',
+            $levelText = \sprintf(
+                '<span class="release-level-%d text-decoration-underline" data-contao--tooltips-target="tooltip" title="Freigabestufe: %s">FS: %s</span> ',
                 $this->stringUtil->specialchars($currentLevel->level),
                 $this->stringUtil->specialchars($currentLevel->title),
                 $currentLevel->level,
@@ -1000,12 +994,12 @@ class CalendarEvents
 
         return \sprintf(
             '<div class="tl_content_left">%s %s%s <span style="color:#999;padding-left:3px">[%s]</span>%s%s</div>',
-            $icon,
-            $strLevel,
+            $this->calendarEventsUtil->getEventStateIcon($event),
+            $levelText,
             $this->stringUtil->specialchars($arrRow['title']),
             $date,
-            $strAuthor,
-            $strRegistrations,
+            $authorText,
+            $registrationsText,
         );
     }
 
@@ -1121,6 +1115,7 @@ class CalendarEvents
         }
 
         $instructors = $this->stringUtil->deserialize($varValue, true);
+
         $instructorIds = array_column($instructors, 'instructorId');
         $instructorIds = !empty($instructorIds) ? array_map('intval', $instructorIds) : $instructorIds;
 
@@ -1416,7 +1411,6 @@ class CalendarEvents
     private function getShiftedDates(array $row, string $modifier): array|null
     {
         $set = [];
-
         $set['startTime'] = strtotime($modifier, (int) $row['startTime']);
         $set['endTime'] = strtotime($modifier, (int) $row['endTime']);
         $set['startDate'] = strtotime($modifier, (int) $row['startDate']);

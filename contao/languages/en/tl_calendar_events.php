@@ -25,6 +25,7 @@ $GLOBALS['TL_LANG']['tl_calendar_events']['onloadCallbackExportCalendar'] = ['Ex
 $GLOBALS['TL_LANG']['tl_calendar_events']['registrations'] = ['Event-Anmeldungen', 'Bearbeiten Sie die Anmeldungen des Events mit ID %s.'];
 $GLOBALS['TL_LANG']['tl_calendar_events']['upgradeEventReleaseLevel'] = ['Freigabestufe um +1 erhöhen', 'Freigabestufe von Datensatz mit ID %s um +1 erhöhen. Der Datensatz ist dann vielleicht nicht mehr bearbeitbar.'];
 $GLOBALS['TL_LANG']['tl_calendar_events']['downgradeEventReleaseLevel'] = ['Freigabestufe um -1 verringern', 'Freigabestufe  von Datensatz mit ID %s um -1 verringern.'];
+$GLOBALS['TL_LANG']['tl_calendar_events']['preview'] = ['Vorschau', 'Vorschau des Events im Frontend anzeigen.'];
 
 // Legends
 $GLOBALS['TL_LANG']['tl_calendar_events']['title_legend'] = 'Basis-Einstellungen';

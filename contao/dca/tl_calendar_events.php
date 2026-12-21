@@ -12,11 +12,13 @@ declare(strict_types=1);
  * @link https://github.com/markocupic/sac-event-tool-bundle
  */
 
+use \Contao\ArrayUtil;
 use Contao\BackendUser;
 use Contao\CoreBundle\DataContainer\PaletteManipulator;
 use Contao\DataContainer;
 use Contao\Date;
 use Contao\System;
+use Dma\DmaSimpleGrid\DataContainer\DcaUtil;
 use Markocupic\SacEventToolBundle\Config\AvalancheLevel;
 use Markocupic\SacEventToolBundle\Config\CourseLevels;
 use Markocupic\SacEventToolBundle\Config\EventExecutionState;
@@ -24,6 +26,7 @@ use Markocupic\SacEventToolBundle\Config\EventMountainGuide;
 use Markocupic\SacEventToolBundle\Config\EventState;
 use Markocupic\SacEventToolBundle\Config\EventType;
 use Markocupic\SacEventToolBundle\DataContainer\CalendarEvents;
+use Markocupic\SacEventToolBundle\Util\DcaOperationsUtil;
 
 System::loadLanguageFile('default');
 
@@ -213,9 +216,13 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['list']['global_operations']['onloadCal
 // Operations
 $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['toggle']['showInHeader'] = false;
 
+// Unset the feature and the children operations
+$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['feature'] = [];
+$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['children'] = [];
+
 $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['preview'] = [
-	'href'       => 'action=preview', // use a button callback to generate the url
 	'attributes' => 'target="_blank" rel="noopener"',
+	'href'       => 'action=preview', // use a button callback to generate the url
 	'icon'       => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/presentation-screen-solid.svg', 'markocupic_sac_event_tool'),
 	'primary'    => true,
 ];
@@ -237,6 +244,11 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['upgradeEventRele
 	'icon'    => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/square-arrow-up-solid.svg', 'markocupic_sac_event_tool'),
 	'primary' => true,
 ];
+
+// Sort operations
+$ops = $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations'];
+$opSorting = ['edit', 'copy', 'cut', 'toggle', 'preview', 'registrations', 'downgradeEventReleaseLevel', 'upgradeEventReleaseLevel', 'show', 'delete'];
+$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations'] = DcaOperationsUtil::sortOperations($ops, $opSorting);
 
 // Override DCA: tl_class
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['location']['eval']['tl_class'] = 'm12 clr';
