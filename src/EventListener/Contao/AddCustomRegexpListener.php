@@ -99,7 +99,10 @@ readonly class AddCustomRegexpListener
         }
 
         $arrDurationInfo = $this->eventDurationInfo->get($input);
-        $countDates = \count($post['eventDates']);
+
+        // The row wizard (Contao 5.7+) submits a helper entry per row in eventDates[_rows]
+        // in addition to the rows themselves, the MultiColumnWizard (Contao 5.3) only the rows.
+        $countDates = \is_array($post['eventDates']['_rows'] ?? null) ? \count($post['eventDates']['_rows']) : \count($post['eventDates']);
 
         if ($arrDurationInfo['dateRows'] !== $countDates) {
             $widget->addError($this->translator->trans('ERR.invalidEventDurationInfo', [], 'contao_default'));

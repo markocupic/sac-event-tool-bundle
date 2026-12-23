@@ -1,0 +1,42 @@
+// Back end: date/time picker for the columns of a row wizard
+// (Stimulus controller "sacevt--backend--row-wizard-date-picker")
+
+input[data-controller~="sacevt--backend--row-wizard-date-picker"] {
+  display: inline-block;
+  max-width: calc(100% - 32px);
+  vertical-align: middle;
+}
+
+.sacevt-row-wizard-date-picker-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  vertical-align: middle;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: .7;
+  }
+}
+
+// Invisible native input: only used to open the picker of the browser
+.sacevt-row-wizard-date-picker-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

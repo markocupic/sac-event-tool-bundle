@@ -331,6 +331,9 @@ $GLOBALS['TL_LANG']['MSC']['instructor_post_event_task_role']['registration_coor
 $GLOBALS['TL_LANG']['MSC']['participationConfirmationNotAllowed'] = 'Die Teilnahme kann nur bei Anmeldungen mit dem Status «Bestätigt» oder «Warteliste» bestätigt werden.';
 $GLOBALS['TL_LANG']['MSC']['participationStateNoPermission'] = 'Sie haben keine Berechtigung, den Teilnahmestatus zu ändern.';
 $GLOBALS['TL_LANG']['MSC']['participationStateConfirmNotAccepted'] = 'Der Anmeldestatus dieser Person hat nicht den Status «BESTÄTIGT». Bist du sicher, dass du den Teilnahmestatus ändern willst?';
+$GLOBALS['TL_LANG']['MSC']['rowWizardDatePicker']['date'] = 'Datum wählen';
+$GLOBALS['TL_LANG']['MSC']['rowWizardDatePicker']['time'] = 'Zeit wählen';
+$GLOBALS['TL_LANG']['MSC']['rowWizardDatePicker']['datim'] = 'Datum und Zeit wählen';
 $GLOBALS['TL_LANG']['MSC']['participantHasParticipatedNoNotifications'] = 'Dieser Teilnehmer/diese Teilnehmerin hat am Anlass teilgenommen. Es können deshalb keine Benachrichtigungen versandt werden.';
 $GLOBALS['TL_LANG']['ERR']['participationConfirmationNotAllowed'] = 'Die Teilnahme kann nur bei Anmeldungen mit dem Status «Bestätigt» oder «Warteliste» bestätigt werden.';
 

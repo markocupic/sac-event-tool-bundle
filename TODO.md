@@ -42,6 +42,13 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
 - [ ] Alle Bundles nach weiteren Weichen durchsuchen: `class_exists`, `method_exists`, `interface_exists`, `version_compare`, `ContaoCoreBundle::getVersion`, `InstalledVersions`.
 - [ ] `composer.json`: Symfony-Komponenten auf `^7.4 || ^8.0` setzen. CI-Matrix und `UPGRADE.md` anpassen.
 - [ ] **sac-event-tool-bundle** – `src/EventListener/Contao/ParseBackendTemplateListener.php`: Block «Show a pop-up window if the participant is not confirmed …» (Suchmuster auf den Toggle-Link von Contao 5.3) entfernen. Ab Contao 5.7 kommt die Rückfrage aus `AccessDecision\CalendarEventsMember::toggleParticipationStateButton()` (Stimulus-Controller `sacevt--backend--confirm-click`); dort die Prüfung `instanceof HtmlAttributes` streichen.
+- [ ] **sac-event-tool-bundle** – Weichen zwischen MultiColumnWizard (Contao 5.3) und `rowWizard` (Contao 5.7) zurückbauen:
+  - `contao/dca/tl_calendar_events.php`: Block `if (class_exists(RowWizard::class)) { … }` auflösen und die Felder `eventDates`, `instructor`, `tourTechDifficulty` und `tourProfile` direkt als `rowWizard` definieren (`fields` statt `eval.columnFields`, `'min' => 1` bei Pflichtfeldern, ohne `mcwColumnCount_…`). Die MultiColumnWizard-Definitionen und den Import `Contao\RowWizard` entfernen.
+  - `src/DataContainer/CalendarEvents.php`: `listFixedDates()` (`columnsCallback` des MultiColumnWizard) löschen.
+  - `src/EventListener/Contao/AddCustomRegexpListener.php`, `isValidDurationInfo()`: nur noch `eventDates[_rows]` zählen, den Zweig für den MultiColumnWizard entfernen.
+  - `src/EventSubscriber/BackendAssetsSubscriber.php`: die MCW-Assets (`multicolumnwizard_be.js`, `multicolumnwizard.css`) entfernen.
+  - `assets/styles/backend/scss/backend_main.scss`: Regel `[class*=mcwColumnCount_] .tl_help.tl_tip` entfernen.
+  - `composer.json`: `menatwork/contao-multicolumnwizard-bundle` entfernen.
 
 ### Symfony 7.4 / Twig 3.21
 
@@ -97,5 +104,9 @@ prüft (inkl. «Mehrere bearbeiten», Ausschneiden, Toggle, Versionen, Clipboard
 
 ## Sonstiges
 
+- [ ] Datums- und Zeitwähler für den `rowWizard` in ein eigenes Bundle auslagern (z. B. `markocupic/contao-row-wizard-date-picker`), damit er auch in anderen Bundles nutzbar ist. Die Lösung hängt nicht am Event-Tool:
+  - verschieben: `src/Feature/RowWizardDatePicker/` (Listener `AddDatePickerToRowWizardListener`), `assets/controllers/backend/row_wizard_date_picker_controller.js`, `assets/styles/backend/scss/components/_row_wizard_date_picker.scss`, die Sprachtexte `MSC.rowWizardDatePicker.*` und `docs/features/row-wizard-date-picker.md`.
+  - im neuen Bundle: eigener Encore-Build und eigener Stimulus-Präfix (statt `sacevt--backend--…`), Backend-Assets selbst einbinden, Tests für `convertToTimestamp()` und die DCA-Erkennung.
+  - im Event-Tool: Bundle in der `composer.json` voraussetzen, die verschobenen Dateien samt `@import` in `backend_main.scss` und dem README-Eintrag entfernen.
 - [ ] `assets/js/old___slidebox.js` löschen (wird nirgends verwendet), danach `npm run build`.
 - [ ] `src/DataContainer/CalendarEvents.php` (`validateEventDates()`): `new Date(…)->tstamp` ohne Klammern benötigt PHP 8.4 – mit dem Umstieg auf Contao 5.7/PHP 8.4+ kein Problem mehr, sonst `(new Date(…))->tstamp`.

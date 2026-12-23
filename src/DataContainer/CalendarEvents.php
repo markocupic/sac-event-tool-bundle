@@ -1078,12 +1078,12 @@ class CalendarEvents
             } elseif (DateValidator::isValidTimestamp($value)) {
                 $repeats[$k]['new_repeat'] = (int) $value;
             } else {
-                throw new \Exception($this->translator->trans('ERR.eventDatesInvalid', [], 'contao_default'));
+                throw new \Exception($this->translator->trans('ERR.eventDatesInvalid', [$dc->id], 'contao_default'));
             }
 
             // The timestamp must be > 0
             if ($repeats[$k]['new_repeat'] <= 0) {
-                throw new \Exception($this->translator->trans('ERR.eventDatesInvalid', [], 'contao_default'));
+                throw new \Exception($this->translator->trans('ERR.eventDatesInvalid', [$dc->id], 'contao_default'));
             }
         }
 
@@ -1605,7 +1605,7 @@ class CalendarEvents
         foreach ($value as $difficulty) {
             $strDiff = '';
 
-            if (\strlen((string) $difficulty['tourTechDifficultyMin']) && \strlen($difficulty['tourTechDifficultyMax'])) {
+            if (\strlen((string) $difficulty['tourTechDifficultyMin']) && \strlen((string) $difficulty['tourTechDifficultyMax'])) {
                 $strMin = $this->getTourDifficultyShortcut($difficulty['tourTechDifficultyMin']);
 
                 if ($strMin) {

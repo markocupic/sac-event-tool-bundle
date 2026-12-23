@@ -839,7 +839,7 @@ class CalendarEventsUtil
             $shortcut = '';
             $title = '';
 
-            if (\strlen($difficulty['tourTechDifficultyMin'])) {
+            if (\strlen((string) ($difficulty['tourTechDifficultyMin'] ?? ''))) {
                 $min = $tourDifficultyModel->findById((int) $difficulty['tourTechDifficultyMin']);
 
                 if (null !== $min) {
@@ -848,7 +848,7 @@ class CalendarEventsUtil
                 }
 
                 // Difficulty range, e.g. "T3 - T4"
-                if (\strlen($difficulty['tourTechDifficultyMax'])) {
+                if (\strlen((string) ($difficulty['tourTechDifficultyMax'] ?? ''))) {
                     $max = $tourDifficultyModel->findById((int) $difficulty['tourTechDifficultyMax']);
 
                     if (null !== $max) {
@@ -887,7 +887,7 @@ class CalendarEventsUtil
             $max = [];
             $isEqual = false;
 
-            if (\strlen($difficulty['tourTechDifficultyMin'])) {
+            if (\strlen((string) ($difficulty['tourTechDifficultyMin'] ?? ''))) {
                 $minModel = $tourDifficultyModel->findById((int) $difficulty['tourTechDifficultyMin']);
                 $maxModel = $tourDifficultyModel->findById((int) $difficulty['tourTechDifficultyMax']);
 

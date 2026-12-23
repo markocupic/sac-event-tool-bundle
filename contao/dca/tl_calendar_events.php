@@ -17,6 +17,7 @@ use Contao\BackendUser;
 use Contao\CoreBundle\DataContainer\PaletteManipulator;
 use Contao\DataContainer;
 use Contao\Date;
+use Contao\RowWizard;
 use Contao\System;
 use Dma\DmaSimpleGrid\DataContainer\DcaUtil;
 use Markocupic\SacEventToolBundle\Config\AvalancheLevel;
@@ -357,7 +358,7 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['instructor'] = [
 		],
 		'helpWizard'   => false,
 		'mandatory'    => true,
-		'tl_class'     => 'mcwColumnCount_1 m12 clr',
+		'tl_class'     => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
@@ -543,7 +544,7 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['eventDates'] = [
 		'buttons'         => ['up' => false, 'down' => false],
 		'columnsCallback' => [CalendarEvents::class, 'listFixedDates'],
 		'mandatory'       => true,
-		'tl_class'        => 'mcwColumnCount_1 m12 clr',
+		'tl_class'        => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
@@ -741,7 +742,7 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourTechDifficulty'] = [
 			],
 		],
 		'mandatory'    => true,
-		'tl_class'     => 'mcwColumnCount_2 m12 clr',
+		'tl_class'     => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
@@ -776,10 +777,57 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourProfile'] = [
 			],
 		],
 		'mandatory'    => false,
-		'tl_class'     => 'mcwColumnCount_4 m12 clr',
+		'tl_class'     => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
+
+// Contao 5.7+: use the row wizard of the Contao core instead of the MultiColumnWizard.
+// The stored data (one row per entry, the column names as keys) stays the same.
+if (class_exists(RowWizard::class)) {
+	// The date picker is added by Feature\RowWizardDatePicker (columns with the rgxp "date", "time" or "datim").
+	// Empty and invalid dates are rejected by CalendarEvents::validateEventDates().
+	$GLOBALS['TL_DCA']['tl_calendar_events']['fields']['eventDates'] = [
+		'exclude'   => true,
+		'inputType' => 'rowWizard',
+		'fields'    => [
+			'new_repeat' => [
+				'label'     => null,
+				'inputType' => 'text',
+				'eval'      => ['rgxp' => 'date', 'style' => 'width:100px'],
+			],
+		],
+		'eval'      => [
+			'min'       => 1,
+			'mandatory' => true,
+			'tl_class'  => 'm12 clr',
+		],
+		'sql'       => 'blob NULL',
+	];
+
+	foreach (['instructor', 'tourTechDifficulty', 'tourProfile'] as $fieldName) {
+		$field = $GLOBALS['TL_DCA']['tl_calendar_events']['fields'][$fieldName];
+
+		$field['inputType'] = 'rowWizard';
+		$field['fields'] = $field['eval']['columnFields'];
+		$field['eval']['tl_class'] = 'm12 clr';
+		unset($field['eval']['columnFields']);
+
+		// The row wizard returns null for an empty column (e.g. a select menu without selection),
+		// the MultiColumnWizard stored an empty string. Keep the stored data the same.
+		foreach (array_keys($field['fields']) as $columnName) {
+			$field['fields'][$columnName]['save_callback'][] = static fn(mixed $value): mixed => $value ?? '';
+		}
+
+		// The row wizard does not check "mandatory" itself and submits no row if it is empty.
+		// With at least one row the mandatory columns of that row are validated.
+		if ($field['eval']['mandatory'] ?? false) {
+			$field['eval']['min'] = 1;
+		}
+
+		$GLOBALS['TL_DCA']['tl_calendar_events']['fields'][$fieldName] = $field;
+	}
+}
 
 // Add a new field tourDetailText
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourDetailText'] = [
