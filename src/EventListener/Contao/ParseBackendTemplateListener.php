@@ -100,6 +100,8 @@ readonly class ParseBackendTemplateListener
             }
 
             // Show a pop-up window if the participant is not confirmed and the instructor tries to change the participation status.
+            // Contao 5.3 only: the pattern does not match the markup of Contao 5.7+, there the confirmation is added in
+            // AccessDecision\CalendarEventsMember::toggleParticipationStateButton() (Stimulus controller "sacevt--backend--confirm-click").
             if (preg_match_all('/<a href=\"\/contao\?do=calendar\&amp;id=(\\d+)&amp;table=tl_calendar_events_member&amp;act=toggle&amp;field=hasParticipated(.*)\"(.*)onclick="(.*)">(.*)<\/a>/sU', $buffer, $matches)) {
                 foreach (array_keys($matches[0]) as $k) {
                     $regId = $matches[1][$k];

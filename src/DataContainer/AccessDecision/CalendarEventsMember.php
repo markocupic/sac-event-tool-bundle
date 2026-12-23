@@ -21,6 +21,7 @@ use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\CoreBundle\Exception\AccessDeniedException;
 use Contao\CoreBundle\Framework\Adapter;
 use Contao\CoreBundle\Framework\ContaoFramework;
+use Contao\CoreBundle\String\HtmlAttributes;
 use Contao\DataContainer;
 use Contao\Image;
 use Contao\StringUtil;
@@ -291,6 +292,10 @@ class CalendarEventsMember
      *   stays possible. The server-side check is CalendarEventsMember::preventInvalidParticipationConfirmation().
      *
      * Contao calls only one button callback per operation, so both checks have to live in this callback.
+     *
+     * If the registration is not accepted (e.g. waiting list), the user has to confirm the click first
+     * (Stimulus controller "sacevt--backend--confirm-click"). Contao 5.3 does not render the attributes
+     * of toggle operations, there the confirmation is added in the ParseBackendTemplateListener.
      */
     #[AsCallback(table: 'tl_calendar_events_member', target: 'list.operations.toggleParticipationState.button', priority: 100)]
     public function toggleParticipationStateButton(DataContainerOperation $operation): void
@@ -307,6 +312,15 @@ class CalendarEventsMember
 
         if (!$row['hasParticipated'] && !$isConfirmationAllowed) {
             $this->disableParticipationStateButton($operation, false, 'MSC.participationConfirmationNotAllowed');
+
+            return;
+        }
+
+        if (EventSubscriptionState::SUBSCRIPTION_ACCEPTED !== ($row['stateOfSubscription'] ?? '') && $operation['attributes'] instanceof HtmlAttributes) {
+            $operation['attributes']
+                ->set('data-controller', 'sacevt--backend--confirm-click')
+                ->set('data-sacevt--backend--confirm-click-message-value', $this->translator->trans('MSC.participationStateConfirmNotAccepted', [], 'contao_default'))
+            ;
         }
     }
 

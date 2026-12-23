@@ -1,5 +1,5 @@
 {
-  "stimulus_backend.js": "/bundles/markocupicsaceventtool/stimulus_backend.3455cd61.js",
+  "stimulus_backend.js": "/bundles/markocupicsaceventtool/stimulus_backend.ada7032b.js",
   "stimulus_frontend.js": "/bundles/markocupicsaceventtool/stimulus_frontend.8b2fd4ef.js",
   "swisstopo_event_map.js": "/bundles/markocupicsaceventtool/swisstopo_event_map.851a78f5.js",
   "member_dashboard_my_event_registrations.js": "/bundles/markocupicsaceventtool/member_dashboard_my_event_registrations.23f9efd8.js",
@@ -101,7 +101,7 @@
   "icons/welcome_screen_dashboard/more--dark.svg": "/bundles/markocupicsaceventtool/icons/welcome_screen_dashboard/more--dark.svg",
   "icons/welcome_screen_dashboard/more.svg": "/bundles/markocupicsaceventtool/icons/welcome_screen_dashboard/more.svg",
   "../assets/ts/avatar_uploader.d.ts": "/bundles/markocupicsaceventtool/../assets/ts/avatar_uploader.d.ts",
-  "stimulus_backend.3455cd61.js.map": "/bundles/markocupicsaceventtool/stimulus_backend.3455cd61.js.map",
+  "stimulus_backend.ada7032b.js.map": "/bundles/markocupicsaceventtool/stimulus_backend.ada7032b.js.map",
   "stimulus_frontend.8b2fd4ef.js.map": "/bundles/markocupicsaceventtool/stimulus_frontend.8b2fd4ef.js.map",
   "swisstopo_event_map.851a78f5.js.map": "/bundles/markocupicsaceventtool/swisstopo_event_map.851a78f5.js.map",
   "member_dashboard_my_event_registrations.23f9efd8.js.map": "/bundles/markocupicsaceventtool/member_dashboard_my_event_registrations.23f9efd8.js.map",
