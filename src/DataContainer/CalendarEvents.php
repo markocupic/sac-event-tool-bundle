@@ -969,7 +969,7 @@ class CalendarEvents
         $mainInstructor = $this->userModel->findById($arrRow['mainInstructor']);
 
         if (null !== $mainInstructor) {
-            $authorText = ' <span style="color:#b3b3b3;padding-left:3px">[Hauptleiter: '.$this->stringUtil->specialchars($mainInstructor->name).']</span><br>';
+            $authorText = 'Hauptleiter: '.$mainInstructor->name;
         }
 
         // Registration badges
@@ -985,7 +985,7 @@ class CalendarEvents
 
         if (null !== $currentLevel) {
             $levelText = \sprintf(
-                '<span class="release-level-%d text-decoration-underline" data-contao--tooltips-target="tooltip" title="Freigabestufe: %s">FS: %s</span> ',
+                '<span class="release-level-%d" data-contao--tooltips-target="tooltip" title="Freigabestufe: %s">FS: %s</span> ',
                 $this->stringUtil->specialchars($currentLevel->level),
                 $this->stringUtil->specialchars($currentLevel->title),
                 $currentLevel->level,
@@ -993,12 +993,12 @@ class CalendarEvents
         }
 
         return \sprintf(
-            '<div class="tl_content_left">%s %s%s <span style="color:#999;padding-left:3px">[%s]</span>%s%s</div>',
+            '<div class="tl_content_left">%s %s<br><span style="color:#999;padding-left:20px;line-height: 1.2">%s, %s, %s</span>%s</div>',
             $this->calendarEventsUtil->getEventStateIcon($event),
-            $levelText,
             $this->stringUtil->specialchars($arrRow['title']),
+            $levelText,
             $date,
-            $authorText,
+            $this->stringUtil->specialchars($authorText),
             $registrationsText,
         );
     }
