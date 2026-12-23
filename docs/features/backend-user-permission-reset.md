@@ -10,7 +10,7 @@ Backend-User sollen ihre Rechte nur über Benutzergruppen erhalten. Persönlich 
 ## Regeln (`BackendUserPermissionReset::resetUser()`)
 
 - Betroffen sind nur Backend-User mit `admin = 0` und `inherit = 'extend'` («Gruppenrechte erweitern»), siehe `isResettable()`.
-- Zurückgesetzt werden die Contao-Rechtefelder (`modules`, `themes`, `elements`, `frontendModules`, `fields`, `pagemounts`, `alpty`, `filemounts`, `fop`, `forms`, `formp`, `imageSizes`, `amg`) und alle Felder aus `$GLOBALS['TL_PERMISSIONS']` (z. B. `calendars`, `calendarp`, `news`). Felder, die in `tl_user` nicht existieren, werden übersprungen.
+- Zurückgesetzt werden die Contao-Rechtefelder (`modules`, `themes`, `elements`, `frontendModules`, `fields`, `pagemounts`, `alpty`, `filemounts`, `fop`, `forms`, `formp`, `imageSizes`, `amg`, ab Contao 5.7 auch die Tabellenrechte `cud`) und alle Felder aus `$GLOBALS['TL_PERMISSIONS']` (z. B. `calendars`, `calendarp`, `news`). Felder, die in `tl_user` nicht existieren, werden übersprungen.
 - Danach hat der User:
   - die Rechte seiner **aktiven** Gruppen (`disable = 0`, innerhalb von `start`/`stop`), zusammengeführt ohne Duplikate
   - sein [Home-Verzeichnis](backend-user-home-directory.md) als Filemount (`filemounts`), falls es in der Dateiverwaltung existiert

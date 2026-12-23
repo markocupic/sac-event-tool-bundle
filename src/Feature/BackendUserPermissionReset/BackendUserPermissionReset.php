@@ -36,7 +36,8 @@ use Symfony\Component\Filesystem\Path;
 class BackendUserPermissionReset
 {
     // Contao core permissions, extended by $GLOBALS['TL_PERMISSIONS'] (e.g. calendars, calendarp, news, newp, ...)
-    private const array CORE_PERMISSIONS = ['modules', 'themes', 'elements', 'frontendModules', 'fields', 'pagemounts', 'alpty', 'filemounts', 'fop', 'forms', 'formp', 'imageSizes', 'amg'];
+    // "cud" (table permissions: create, update, delete) exists since Contao 5.7, fields without a column are skipped.
+    private const array CORE_PERMISSIONS = ['modules', 'themes', 'elements', 'frontendModules', 'fields', 'pagemounts', 'alpty', 'filemounts', 'fop', 'forms', 'formp', 'imageSizes', 'amg', 'cud'];
 
     /**
      * @var list<string>|null
