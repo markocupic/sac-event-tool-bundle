@@ -46,20 +46,10 @@ $GLOBALS['TL_DCA']['tl_calendar_container'] = [
 		'global_operations' => [
 			'all',
 		],
+		// Overrides for DCA operations and sorting are applied via the loadDataContainer listener.
+		// See: src/EventListener/Contao/LoadDataContainerListener.php
 		'operations'        => [
-			'edit' => [
-				'href'    => 'act=edit',
-				'icon'    => 'edit.svg',
-				'primary' => false,
-			],
-			'children',
-			'copy' => [
-				'href'       => 'act=copy',
-				'icon'       => 'copy.svg',
-				'attributes' => 'data-action="contao--scroll-offset#store" onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['tl_calendar_container']['copyConfirm'] ?? null) . '\'))return false"',
-			],
-			'delete',
-			'show',
+			'all',
 		],
 	],
 	'palettes' => [

@@ -166,21 +166,21 @@ div.legend-box {
 }
 
 .tl_formbody_edit div.readonly {
-  margin: 0 15px;
+  margin: 0;
   position: relative;
-  width: calc(100% - 30px);
+  width: 100%;
 
   & .field-content-box {
     background-color: var(--form-bg-disabled);
     border: 1px solid var(--form-border-disabled);
-    border-radius: 2px;
+    border-radius: var(--border-radius);
     box-sizing: border-box;
     color: var(--form-text-disabled);
     line-height: 1.4;
     margin-bottom: 3px;
     margin-top: 3px;
     min-height: 37px;
-    padding: 8px 5px;
+    padding: 8px 5px 5px 5px;
     width: 100%
   }
 }

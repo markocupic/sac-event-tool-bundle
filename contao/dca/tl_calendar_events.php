@@ -26,22 +26,9 @@ use Markocupic\SacEventToolBundle\Config\EventMountainGuide;
 use Markocupic\SacEventToolBundle\Config\EventState;
 use Markocupic\SacEventToolBundle\Config\EventType;
 use Markocupic\SacEventToolBundle\DataContainer\CalendarEvents;
-use Markocupic\SacEventToolBundle\Util\DcaOperationsUtil;
 
 System::loadLanguageFile('default');
 
-// Keys
-$GLOBALS['TL_DCA']['tl_calendar_events']['config']['sql']['keys']['mountainguide'] = 'index';
-$GLOBALS['TL_DCA']['tl_calendar_events']['config']['sql']['keys']['eventState'] = 'index';
-$GLOBALS['TL_DCA']['tl_calendar_events']['config']['sql']['keys']['eventReleaseLevel'] = 'index';
-
-// ctable
-$GLOBALS['TL_DCA']['tl_calendar_events']['config']['ctable'][] = 'tl_calendar_events_instructor';
-
-// List
-// Sort events by startDate ASC instead of startTime DESC
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['sorting']['disableGrouping'] = true;
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['sorting']['fields'] = ['startDate ASC'];
 
 // Subpalettes
 $GLOBALS['TL_DCA']['tl_calendar_events']['subpalettes']['allowDeregistration'] = 'deregistrationLimit';
@@ -176,6 +163,18 @@ PaletteManipulator::create()
 	->addField(['eventState', 'rescheduledEventDate', 'executionState', 'eventSubstitutionText', 'tourWeatherConditions', 'tourAvalancheConditions', 'tourSpecialIncidents', 'eventReportAdditionalNotices'], 'tour_report_legend', PaletteManipulator::POSITION_APPEND)
 	->applyToPalette('tour_report', 'tl_calendar_events');
 
+// Keys
+$GLOBALS['TL_DCA']['tl_calendar_events']['config']['sql']['keys']['mountainguide'] = 'index';
+$GLOBALS['TL_DCA']['tl_calendar_events']['config']['sql']['keys']['eventState'] = 'index';
+$GLOBALS['TL_DCA']['tl_calendar_events']['config']['sql']['keys']['eventReleaseLevel'] = 'index';
+
+// ctable
+$GLOBALS['TL_DCA']['tl_calendar_events']['config']['ctable'][] = 'tl_calendar_events_instructor';
+
+// Sort events by startDate ASC instead of startTime DESC
+$GLOBALS['TL_DCA']['tl_calendar_events']['list']['sorting']['disableGrouping'] = true;
+$GLOBALS['TL_DCA']['tl_calendar_events']['list']['sorting']['fields'] = ['startDate ASC'];
+
 // Global operations
 $GLOBALS['TL_DCA']['tl_calendar_events']['list']['global_operations']['plus1year'] = [
 	'href'                   => 'transformDates=plus52weeks',
@@ -214,41 +213,39 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['list']['global_operations']['onloadCal
 ];
 
 // Operations
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['toggle']['showInHeader'] = false;
-
-// Unset the feature and the children operations
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['feature'] = [];
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['children'] = [];
+// Overrides for DCA operations and sorting are applied via the loadDataContainer listener..
+// See: src/EventListener/Contao/LoadDataContainerListener.php
 
 $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['preview'] = [
 	'attributes' => 'target="_blank" rel="noopener"',
 	'href'       => 'action=preview', // use a button callback to generate the url
 	'icon'       => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/presentation-screen-solid.svg', 'markocupic_sac_event_tool'),
 	'primary'    => true,
+	'prefetch'   => true,
 ];
 
 $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['registrations'] = [
-	'href'    => 'table=tl_calendar_events_member',
-	'icon'    => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/people-group-solid.svg', 'markocupic_sac_event_tool'),
-	'primary' => true,
-];
-
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['downgradeEventReleaseLevel'] = [
-	'href'    => 'act=edit&action=downgradeEventReleaseLevel', // use a button callback to generate the url
-	'icon'    => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/square-arrow-down-solid.svg', 'markocupic_sac_event_tool'),
-	'primary' => true,
+	'href'     => 'table=tl_calendar_events_member',
+	'icon'     => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/people-group-solid.svg', 'markocupic_sac_event_tool'),
+	'primary'  => true,
+	'prefetch' => true,
 ];
 
 $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['upgradeEventReleaseLevel'] = [
-	'href'    => 'act=edit&action=upgradeEventReleaseLevel', // use a button callback to generate the url
-	'icon'    => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/square-arrow-up-solid.svg', 'markocupic_sac_event_tool'),
-	'primary' => true,
+	'attributes' => 'data-action="contao--scroll-offset#store"',
+	'href'       => 'act=edit&action=upgradeEventReleaseLevel', // use a button callback to generate the url
+	'icon'       => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/square-arrow-up-solid.svg', 'markocupic_sac_event_tool'),
+	'primary'    => true,
+	'prefetch'   => false,
 ];
 
-// Sort operations
-$ops = $GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations'];
-$opSorting = ['edit', 'copy', 'cut', 'toggle', 'preview', 'registrations', 'downgradeEventReleaseLevel', 'upgradeEventReleaseLevel', 'show', 'delete'];
-$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations'] = DcaOperationsUtil::sortOperations($ops, $opSorting);
+$GLOBALS['TL_DCA']['tl_calendar_events']['list']['operations']['downgradeEventReleaseLevel'] = [
+	'attributes' => 'data-action="contao--scroll-offset#store"',
+	'href'       => 'act=edit&action=downgradeEventReleaseLevel', // use a button callback to generate the url
+	'icon'       => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/square-arrow-down-solid.svg', 'markocupic_sac_event_tool'),
+	'prefetch'   => false,
+	'primary'    => false,
+];
 
 // Override DCA: tl_class
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['location']['eval']['tl_class'] = 'm12 clr';

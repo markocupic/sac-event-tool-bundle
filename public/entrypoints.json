@@ -2,17 +2,17 @@
   "entrypoints": {
     "stimulus_backend": {
       "js": [
-        "/bundles/markocupicsaceventtool/stimulus_backend.e025cba0.js"
+        "/bundles/markocupicsaceventtool/stimulus_backend.3455cd61.js"
       ]
     },
     "stimulus_frontend": {
       "js": [
-        "/bundles/markocupicsaceventtool/stimulus_frontend.e7a19ae7.js"
+        "/bundles/markocupicsaceventtool/stimulus_frontend.8b2fd4ef.js"
       ]
     },
     "swisstopo_event_map": {
       "js": [
-        "/bundles/markocupicsaceventtool/swisstopo_event_map.5210f98d.js"
+        "/bundles/markocupicsaceventtool/swisstopo_event_map.851a78f5.js"
       ]
     },
     "member_dashboard_my_event_registrations": {
@@ -22,12 +22,12 @@
     },
     "js/avatar_uploader": {
       "js": [
-        "/bundles/markocupicsaceventtool/js/avatar_uploader.c7ebb8e9.js"
+        "/bundles/markocupicsaceventtool/js/avatar_uploader.b1072024.js"
       ]
     },
     "css/be_stylesheet": {
       "css": [
-        "/bundles/markocupicsaceventtool/css/be_stylesheet.f4e11e5e.css"
+        "/bundles/markocupicsaceventtool/css/be_stylesheet.7466e608.css"
       ]
     }
   }

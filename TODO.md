@@ -41,6 +41,7 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
 - [ ] `DataContainer\CalendarContainer::filterRecordsContao53()` (`config.onload`) entfernen – ab Contao 5.7 filtert der Core-`UserRootListener` die Liste über `userRoot` im DCA.
 - [ ] Alle Bundles nach weiteren Weichen durchsuchen: `class_exists`, `method_exists`, `interface_exists`, `version_compare`, `ContaoCoreBundle::getVersion`, `InstalledVersions`.
 - [ ] `composer.json`: Symfony-Komponenten auf `^7.4 || ^8.0` setzen. CI-Matrix und `UPGRADE.md` anpassen.
+- [ ] **sac-event-tool-bundle** – `src/EventListener/Contao/ParseBackendTemplateListener.php`: Block «Show a pop-up window if the participant is not confirmed …» (Suchmuster auf den Toggle-Link von Contao 5.3) entfernen. Ab Contao 5.7 kommt die Rückfrage aus `AccessDecision\CalendarEventsMember::toggleParticipationStateButton()` (Stimulus-Controller `sacevt--backend--confirm-click`); dort die Prüfung `instanceof HtmlAttributes` streichen.
 
 ### Symfony 7.4 / Twig 3.21
 

@@ -36,7 +36,7 @@ readonly class Calendar
     }
 
     /**
-     * The "copyWithoutChildRecords" operation puts the calendar into the clipboard
+     * The "copyWithoutChildren" operation puts the calendar into the clipboard
      * with children=0. When pasting such a calendar, the events are not copied.
      */
     #[AsCallback(table: 'tl_calendar', target: 'config.onload')]
@@ -69,7 +69,7 @@ readonly class Calendar
      * Only users who may create calendars get the "copy" and "show" operations.
      */
     #[AsCallback(table: 'tl_calendar', target: 'list.operations.copy.button')]
-    #[AsCallback(table: 'tl_calendar', target: 'list.operations.copyWithoutChildRecords.button')]
+    #[AsCallback(table: 'tl_calendar', target: 'list.operations.copyWithoutChildren.button')]
     #[AsCallback(table: 'tl_calendar', target: 'list.operations.show.button')]
     public function disableIfCreateNotGranted(DataContainerOperation $operation): void
     {

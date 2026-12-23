@@ -17,22 +17,6 @@ use Contao\CoreBundle\DataContainer\PaletteManipulator;
 use Markocupic\SacEventToolBundle\Config\EventType;
 use Contao\DataContainer;
 
-$GLOBALS['TL_DCA']['tl_calendar']['list']['operations'] = [
-	'edit',
-	'children',
-	'copyWithoutChildRecords' => [
-		'href' => 'act=paste&mode=copy&children=0',
-		'icon' => 'copy.svg',
-	],
-	'copy'                    => [
-		'href' => 'act=paste&mode=copy',
-		'icon' => 'copychildren.svg',
-	],
-	'cut',
-	'delete',
-	'show',
-];
-
 // Table config
 $GLOBALS['TL_DCA']['tl_calendar']['config']['ptable'] = 'tl_calendar_container';
 
@@ -40,6 +24,16 @@ $GLOBALS['TL_DCA']['tl_calendar']['config']['ptable'] = 'tl_calendar_container';
 $GLOBALS['TL_DCA']['tl_calendar']['list']['sorting']['mode'] = DataContainer::MODE_PARENT;
 $GLOBALS['TL_DCA']['tl_calendar']['list']['sorting']['headerFields'] = ['title'];
 $GLOBALS['TL_DCA']['tl_calendar']['list']['sorting']['disableGrouping'] = true;
+
+// Operations
+// Overrides for DCA operations and sorting are applied via the loadDataContainer listener..
+// See: src/EventListener/Contao/LoadDataContainerListener.php
+
+$GLOBALS['TL_DCA']['tl_calendar']['list']['operations']['copyWithoutChildren'] = [
+	'attributes' => 'data-action="contao--scroll-offset#store"',
+	'href'       => 'act=paste&amp;mode=copy&children=0',
+	'icon'       => 'copy.svg',
+];
 
 // Subpalettes
 $GLOBALS['TL_DCA']['tl_calendar']['subpalettes']['enableMaxEventReleaseLevelProtection'] = 'maxEventReleaseLevelTimeLimit';
