@@ -17,7 +17,9 @@ use Markocupic\SacEventToolBundle\Controller\BackendModule\NotifyEventRegistrati
 use Markocupic\SacEventToolBundle\Controller\BackendModule\SacBackendUserRolesExportController;
 use Markocupic\SacEventToolBundle\Feature\BackendUserPermissionReset\BackendUserPermissionReset;
 use Markocupic\SacEventToolBundle\Feature\EventFeedback\Controller\EventFeedbackBackendController;
+use Markocupic\SacEventToolBundle\Feature\EventMemberExport\Controller\EventMemberExportController;
 use Markocupic\SacEventToolBundle\Feature\EventStats\Controller\EventStatsController;
+use Markocupic\SacEventToolBundle\Feature\UserExport\Controller\UserExportController;
 use Markocupic\SacEventToolBundle\Feature\EventRegistrationDatabaseSync\ContaoBackendMaintenance\EventRegistrationSync;
 use Markocupic\SacEventToolBundle\Feature\MemberDatabaseSync\ContaoBackendMaintenance\MemberDatabaseSync;
 use Markocupic\SacEventToolBundle\Model\CalendarContainerModel;
@@ -104,6 +106,16 @@ $GLOBALS['BE_MOD']['sac_be_modules'] = [
 
 // Event statistics (see docs/features/event-stats.md). The backend menu listener adds the menu entry.
 $GLOBALS['BE_MOD']['sac_be_modules'][EventStatsController::BACKEND_MODULE_TYPE] = [
+	'hideInNavigation' => true,
+];
+
+// CSV exports (see docs/features/user-export.md and docs/features/event-member-export.md).
+// The backend menu listeners add the menu entries.
+$GLOBALS['BE_MOD']['sac_be_modules'][UserExportController::BACKEND_MODULE_TYPE] = [
+	'hideInNavigation' => true,
+];
+
+$GLOBALS['BE_MOD']['sac_be_modules'][EventMemberExportController::BACKEND_MODULE_TYPE] = [
 	'hideInNavigation' => true,
 ];
 

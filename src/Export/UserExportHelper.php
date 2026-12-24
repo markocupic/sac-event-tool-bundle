@@ -146,6 +146,15 @@ class UserExportHelper
             keepRolesInOneLine: $keepRolesInOneLine,
         );
 
+        return $this->createResponse(records: $records, exportType: $exportType, sortCallback: $sortCallback);
+    }
+
+    /**
+     * Creates the CSV download from a record matrix (see buildRecords()).
+     * The file name is "<exportType>_<date>_<time>.csv".
+     */
+    public function createResponse(array $records, string $exportType, callable|null $sortCallback = null): Response
+    {
         $filename = \sprintf('%s_%s.csv', $exportType, $this->framework->getAdapter(Date::class)->parse('Y-m-d_H-i-s'));
 
         // Download data as a CSV spreadsheet

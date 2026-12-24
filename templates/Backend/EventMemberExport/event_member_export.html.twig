@@ -1,0 +1,54 @@
+{% extends "@Contao/be_main" %}
+
+{% block main_content %}
+    <div class="tl_listing_container sac-pilatus-event-member-export">
+        <h3 class="sac-pilatus-event-member-export--headline">{{ headline }}</h3>
+        <p class="tl_help">Exportiert die Anmeldungen aller Events, deren Startdatum im gewählten Zeitraum liegt.</p>
+        {% if error %}
+            <p class="tl_error">{{ error }}</p>
+        {% endif %}
+        {{ form|raw }}
+    </div>
+    <style{{ attrs().setIfExists('nonce', csp_nonce('style-src')) }}>
+        .sac-pilatus-event-member-export .widget {
+            display: flex;
+            flex-direction: column;
+            margin-top: 16px;
+        }
+
+        .sac-pilatus-event-member-export .widget .checkbox_container legend {
+            display: none;
+        }
+
+        .sac-pilatus-event-member-export .widget > label {
+            margin-bottom: 4px;
+        }
+
+        .sac-pilatus-event-member-export .widget input[type="text"],
+        .sac-pilatus-event-member-export .widget select {
+            max-width: 320px;
+        }
+    </style>
+    <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
+        // Turbo-safe DOM ready: the script is evaluated again on every visit
+        ((callback) => 'loading' === document.readyState ? document.addEventListener('DOMContentLoaded', callback) : callback())(() => {
+            const form = document.querySelector('.sac-pilatus-event-member-export form');
+
+            if (!form) {
+                return;
+            }
+
+            const submit = form.querySelector('button[type="submit"]');
+            submit?.classList.add('tl_submit');
+
+            // The response is a file download, so the page stays: enable the button again
+            form.addEventListener('submit', () => {
+                window.setTimeout(() => {
+                    if (submit) {
+                        submit.disabled = false;
+                    }
+                }, 100);
+            });
+        });
+    </script>
+{% endblock %}

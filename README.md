@@ -95,6 +95,8 @@ Ausführliche Beschreibungen (Regeln, Datenmodell, Klassen, Tests) liegen unter 
 - [Downloads von Events nur für Mitglieder](docs/features/event-enclosure-protection.md): sperrt den Download von Event-Anhängen (`?file=`) für nicht eingeloggte Besucher.
 - [Tour und Kurs als PDF](docs/features/event-pdf-export.md): zeigt eine veröffentlichte Tour, allgemeine Veranstaltung oder einen Kurs als PDF im Design «Wegweiser» an (Button auf der Detailseite); erzeugt mit Typst.
 - [Kursprogramm als PDF](docs/features/workshop-booklet.md): erzeugt das Kursheft eines Jahres (Titelblatt, Inhaltsverzeichnis, alle Kurse im Design «Wegweiser», mit Typst) oder einen einzelnen Kurs als PDF zum Herunterladen (nur für eingeloggte Mitglieder).
+- [Export Benutzer und Mitglieder](docs/features/user-export.md): Backend-Benutzer und Mitglieder mit ihren Rollen bzw. Gruppen als CSV-Datei, als Backend- und als Frontend-Modul.
+- [Export Event-Teilnehmer](docs/features/event-member-export.md): Anmeldungen der Events eines Zeitraums als CSV-Datei, als Backend- und als Frontend-Modul.
 - [Teilnahme erst ab dem Starttag bestätigen](docs/features/participation-confirmation.md): die Teilnahme einer angemeldeten Person kann erst ab 00:00 Uhr des Starttags bestätigt werden, bei verschobenen Events ab dem Verschiebedatum.
 - [Datums- und Zeitwähler im Row-Wizard](docs/features/row-wizard-date-picker.md): ergänzt Textspalten eines `rowWizard` mit `rgxp` `date`, `time` oder `datim` um einen Datums- bzw. Zeitwähler und speichert den Wert als Zeitstempel (ab Contao 5.7).
 - [Home-Verzeichnis für Backend-User](docs/features/backend-user-home-directory.md): legt für jeden Backend-User ein persönliches Verzeichnis mit Filemount an und archiviert die Verzeichnisse gelöschter User.

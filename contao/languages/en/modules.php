@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 use Markocupic\SacEventToolBundle\Controller\BackendModule\SacBackendUserRolesExportController;
 use Markocupic\SacEventToolBundle\Feature\EventFeedback\Controller\FrontendModule\EventFeedbackFormController;
+use Markocupic\SacEventToolBundle\Feature\EventMemberExport\Controller\EventMemberExportController;
 use Markocupic\SacEventToolBundle\Feature\EventStats\Controller\EventStatsController;
+use Markocupic\SacEventToolBundle\Feature\UserExport\Controller\UserExportController;
 use Markocupic\SacEventToolBundle\Controller\FrontendModule\CsvEventMemberExportController;
 use Markocupic\SacEventToolBundle\Controller\FrontendModule\CsvUserExportController;
 use Markocupic\SacEventToolBundle\Controller\FrontendModule\EventDeregistrationController;
@@ -49,6 +51,8 @@ $GLOBALS['TL_LANG']['MOD']['sac_permission_tool'] = ['Permission-Tool'];
 $GLOBALS['TL_LANG']['MOD']['sac_event_completion_reminder_log'] = ['Reminder für Event-Abschluss', 'Versandprotokoll der Reminder an offene Aufgaben nach dem Event-Abschluss.'];
 $GLOBALS['TL_LANG']['MOD']['event_registration_reminder_notification'] = ['Reminder für Event-Anmeldungen', 'Versandprotokoll der Reminder an Leiter mit unbearbeiteten Event-Anmeldungen.'];
 $GLOBALS['TL_LANG']['MOD'][SacBackendUserRolesExportController::BACKEND_MODULE_TYPE] = ['Export Vereinsfunktionen'];
+$GLOBALS['TL_LANG']['MOD'][UserExportController::BACKEND_MODULE_TYPE] = ['Export Benutzer und Mitglieder', 'Backend-Benutzer und Mitglieder mit ihren Rollen und Gruppen als CSV-Datei exportieren.'];
+$GLOBALS['TL_LANG']['MOD'][EventMemberExportController::BACKEND_MODULE_TYPE] = ['Export Event-Teilnehmer', 'Anmeldungen der Events eines Zeitraums als CSV-Datei exportieren.'];
 $GLOBALS['TL_LANG']['MOD'][EventStatsController::BACKEND_MODULE_TYPE] = ['SAC Pilatus Event Statistiken', 'SAC Pilatus Event Statistiken ansehen.'];
 $GLOBALS['TL_LANG']['MOD']['event_feedback'] = ['Event Feedback', 'Abgegebene Event-Auswertungen der Teilnehmenden.'];
 $GLOBALS['TL_LANG']['MOD']['event_feedback_reminder'] = ['Event Feedback Reminder', 'Geplante Aufforderungen an die Teilnehmenden, die Event-Auswertung auszufüllen.'];

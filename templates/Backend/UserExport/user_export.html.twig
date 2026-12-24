@@ -1,0 +1,73 @@
+{% extends "@Contao/be_main" %}
+
+{% block main_content %}
+    <div class="tl_listing_container sac-pilatus-user-export">
+        <h3 class="sac-pilatus-user-export--headline">{{ headline }}</h3>
+        <p class="tl_help">Mehrere Rollen oder Gruppen lassen sich mit gedrückter Ctrl-/Cmd-Taste auswählen. Ohne Auswahl werden alle Benutzer exportiert.</p>
+        {{ form|raw }}
+    </div>
+    <style{{ attrs().setIfExists('nonce', csp_nonce('style-src')) }}>
+        .sac-pilatus-user-export .widget {
+            display: flex;
+            flex-direction: column;
+            margin-top: 16px;
+        }
+
+        .sac-pilatus-user-export .widget .checkbox_container legend {
+            display: none;
+        }
+
+        .sac-pilatus-user-export .widget > label {
+            margin-bottom: 4px;
+        }
+
+        .sac-pilatus-user-export .widget select[multiple] {
+            min-height: 12em;
+        }
+    </style>
+    <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
+        // Turbo-safe DOM ready: the script is evaluated again on every visit
+        ((callback) => 'loading' === document.readyState ? document.addEventListener('DOMContentLoaded', callback) : callback())(() => {
+            const container = document.querySelector('.sac-pilatus-user-export');
+            const form = container?.querySelector('form');
+
+            if (!form) {
+                return;
+            }
+
+            const submit = form.querySelector('button[type="submit"]');
+            submit?.classList.add('tl_submit');
+
+            // Only show the filter that belongs to the selected export
+            const filters = {
+                'user-role-export': 'ctrl_user-roles',
+                'user-group-export': 'ctrl_user-groups',
+                'member-group-export': 'ctrl_member-groups',
+            };
+
+            const exportType = form.querySelector('#ctrl_export-type');
+
+            const toggleFilters = () => {
+                for (const [type, id] of Object.entries(filters)) {
+                    const widget = document.getElementById(id)?.closest('.widget');
+
+                    if (widget) {
+                        widget.style.display = type === exportType?.value ? '' : 'none';
+                    }
+                }
+            };
+
+            exportType?.addEventListener('change', toggleFilters);
+            toggleFilters();
+
+            // The response is a file download, so the page stays: enable the button again
+            form.addEventListener('submit', () => {
+                window.setTimeout(() => {
+                    if (submit) {
+                        submit.disabled = false;
+                    }
+                }, 100);
+            });
+        });
+    </script>
+{% endblock %}
