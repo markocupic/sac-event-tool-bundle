@@ -25,9 +25,38 @@
             margin-bottom: 4px;
         }
 
-        .sac-pilatus-event-member-export .widget input[type="text"],
+        /*
+         * The form is rendered with the front end widgets of Contao. A CSS class set in the
+         * field configuration ends up on the row, the label and the field, so the look of
+         * the back end fields (.tl_text, .tl_select, .tl_submit) is applied here instead.
+         */
+        .sac-pilatus-event-member-export .widget input.text,
         .sac-pilatus-event-member-export .widget select {
+            box-sizing: border-box;
+            width: 100%;
             max-width: 320px;
+            height: 30px;
+            margin: 3px 0;
+            padding: 5px 6px 6px;
+            background-color: var(--form-bg);
+            border: 1px solid var(--form-border);
+            border-radius: var(--border-radius);
+        }
+
+        .sac-pilatus-event-member-export .widget button.submit {
+            box-sizing: border-box;
+            align-self: flex-start;
+            height: 30px;
+            padding: 7px 12px;
+            cursor: pointer;
+            background: var(--form-button);
+            border: 1px solid var(--form-border);
+            border-radius: var(--border-radius);
+            transition: background .2s ease;
+        }
+
+        .sac-pilatus-event-member-export .widget button.submit:hover {
+            background-color: var(--form-button-hover);
         }
     </style>
     <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
@@ -40,7 +69,6 @@
             }
 
             const submit = form.querySelector('button[type="submit"]');
-            submit?.classList.add('tl_submit');
 
             // The response is a file download, so the page stays: enable the button again
             form.addEventListener('submit', () => {
