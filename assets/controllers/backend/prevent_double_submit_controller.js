@@ -16,7 +16,7 @@ import {Controller} from '@hotwired/stimulus';
  *
  * <div data-controller="sacevt--backend--prevent-double-submit">…form…</div>
  *
- * Works with and without Turbo (Contao 5.3, 5.7+): the buttons are enabled again
+ * Works with and without Turbo (e.g. on pages with data-turbo="false"): the buttons are enabled again
  * if Turbo reports a failed submission (e.g. validation errors), before Turbo
  * caches the page, if the page is restored from the browser's back/forward cache
  * and when the controller disconnects.

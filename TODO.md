@@ -40,6 +40,8 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
   - `contao/dca/tl_calendar_events_member.php` (`downloadEventRegistrationListCsv`, `downloadEventRegistrationListDocx`)
 - [x] `DataContainer\CalendarContainer::filterRecordsContao53()` (`config.onload`) entfernen – ab Contao 5.7 filtert der Core-`UserRootListener` die Liste über `userRoot` im DCA.
 - [ ] Alle Bundles nach weiteren Weichen durchsuchen: `class_exists`, `method_exists`, `interface_exists`, `version_compare`, `ContaoCoreBundle::getVersion`, `InstalledVersions`.
+  - [x] sac-event-tool-bundle: durchsucht. Übrig ist nur `class_exists(BuildSearchHitOperationsEvent::class)` im `BackendEventSearchOperationsListener` (optionales Bundle, keine Versionsweiche). Entfernt: Chosen/MooTools-Zweig im Stimulus-Controller `member-autocomplete`.
+  - [ ] Übrige Bundles (contao-custom-global-operation, contao-backend-column-toggle, contao-umfrage-jahresprogramm, Theme).
 - [ ] `composer.json`: Symfony-Komponenten auf `^7.4 || ^8.0` setzen. CI-Matrix und `UPGRADE.md` anpassen.
 - [x] **sac-event-tool-bundle** – `src/EventListener/Contao/ParseBackendTemplateListener.php`: Block «Show a pop-up window if the participant is not confirmed …» (Suchmuster auf den Toggle-Link von Contao 5.3) entfernen. Ab Contao 5.7 kommt die Rückfrage aus `AccessDecision\CalendarEventsMember::toggleParticipationStateButton()` (Stimulus-Controller `sacevt--backend--confirm-click`); dort die Prüfung `instanceof HtmlAttributes` streichen.
 - [x] **sac-event-tool-bundle** – Weichen zwischen MultiColumnWizard (Contao 5.3) und `rowWizard` (Contao 5.7) zurückbauen:

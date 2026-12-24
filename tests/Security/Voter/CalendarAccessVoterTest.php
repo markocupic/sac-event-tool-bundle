@@ -100,7 +100,6 @@ final class CalendarAccessVoterTest extends TestCase
             ->method('decide')
             ->willReturnCallback(
                 static function (TokenInterface $token, array $attributes, mixed $object = null) use (&$calls, $user): bool {
-                    // Contao 5.3 passes the IDs as strings, Contao 5.7 as integers
                     $attribute = $attributes[0];
                     $object = null === $object ? null : (int) $object;
                     $calls[] = [$attribute, $object];

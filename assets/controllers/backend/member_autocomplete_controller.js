@@ -16,8 +16,6 @@ import {Controller} from '@hotwired/stimulus';
  *
  * The controller element is rendered by the "wizard" callback of the sacMemberId field:
  * <span hidden data-controller="sacevt--backend--member-autocomplete"></span>
- *
- * Works with Contao 5.3 (Chosen, MooTools) and Contao 5.7+ (Choices, Turbo).
  */
 export default class extends Controller {
     static values = {
@@ -183,12 +181,6 @@ export default class extends Controller {
 
         if (wrapper) {
             this.#toggleControllerToken(wrapper, 'contao--choices', true);
-            return;
-        }
-
-        // Contao 5.3: Chosen (MooTools) has to be notified via its own event
-        if (select.classList.contains('tl_chosen') && 'function' === typeof select.fireEvent) {
-            select.fireEvent('liszt:updated');
         }
     }
 

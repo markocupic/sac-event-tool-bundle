@@ -2,7 +2,7 @@
   "entrypoints": {
     "stimulus_backend": {
       "js": [
-        "/bundles/markocupicsaceventtool/stimulus_backend.e9628c3b.js"
+        "/bundles/markocupicsaceventtool/stimulus_backend.bfb3f44e.js"
       ]
     },
     "stimulus_frontend": {
