@@ -14,9 +14,9 @@
         "ext-pdo": "*",
         "ext-ftp": "*",
         "ext-imagick": "*",
-        "contao/core-bundle": "^5.3 || ^6.0",
-        "contao/newsletter-bundle": "^5.3 || ^6.0",
-        "contao/calendar-bundle": "^5.3 || ^6.0",
+        "contao/core-bundle": "^5.7 || ^6.0",
+        "contao/newsletter-bundle": "^5.7 || ^6.0",
+        "contao/calendar-bundle": "^5.7 || ^6.0",
         "chillerlan/php-qrcode": "^5.0",
         "code4nix/uri-signer": "^1.0",
         "codefog/contao-haste": "^5.0",
@@ -51,7 +51,7 @@
     },
     "require-dev": {
         "contao/manager-plugin": "^2.12",
-        "contao/test-case": "^5.3 || ^6.0",
+        "contao/test-case": "^5.7 || ^6.0",
         "phpunit/phpunit": "^9.5 || ^12.4"
     },
     "suggest": {

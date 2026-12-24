@@ -1,5 +1,17 @@
 # Upgrade
 
+## Contao 5.7 wird vorausgesetzt
+
+Das Event-Tool läuft nicht mehr unter Contao 5.3. Vor dem Update des Event-Tools muss die Installation auf
+Contao 5.7 aktualisiert werden.
+
+| Paket                                                        | Version        |
+|--------------------------------------------------------------|----------------|
+| PHP                                                          | ^8.4           |
+| `contao/core-bundle`, `calendar-bundle`, `newsletter-bundle` | ^5.7 \|\| ^6.0 |
+
+Getestet wird mit Contao 5.7 (PHP 8.4 und 8.5).
+
 ## Anmeldungen: `eventId` wird zu `pid` (Eltern-Tabelle `tl_calendar_events`)
 
 `tl_calendar_events_member` hat neu die Eltern-Tabelle `tl_calendar_events` (`ptable`). Das Event einer Anmeldung
@@ -37,15 +49,15 @@ mehrfach, aber nicht `0`. «Keine Mitgliedernummer» wird deshalb neu als `NULL`
 
 ## Contao 6 Support
 
-Mit dieser Version läuft das Event-Tool unter Contao 5.3 und ist für Contao 6 vorbereitet. Getestet wird mit Contao 5.3
-(PHP 8.4 und 8.5) und Contao 5.7 (PHP 8.4).
+Das Event-Tool ist für Contao 6 vorbereitet. Die aktuellen Voraussetzungen stehen im Abschnitt «Contao 5.7 wird
+vorausgesetzt».
 
 ### Voraussetzungen
 
 | Paket                                       | Version                  |
 |---------------------------------------------|--------------------------|
 | PHP                                         | ^8.4                     |
-| `contao/core-bundle`, `calendar-bundle`, `newsletter-bundle` | ^5.3 \|\| ^6.0 |
+| `contao/core-bundle`, `calendar-bundle`, `newsletter-bundle` | ^5.7 \|\| ^6.0 |
 | Symfony-Komponenten                         | ^6.4 \|\| ^7.0 \|\| ^8.0 |
 
 > **Achtung:** Unter Contao 6 lässt sich das Event-Tool noch nicht installieren. Diese Abhängigkeiten unterstützen

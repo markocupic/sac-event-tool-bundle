@@ -60,10 +60,8 @@ jobs:
             matrix:
                 include:
                     -   php: 8.4
-                        contao: 5.3.*
+                        contao: 5.7.*
                     -   php: 8.5
-                        contao: 5.3.*
-                    -   php: 8.4
                         contao: 5.7.*
                     # Contao 6.0 cannot be installed yet: codefog/contao-haste, menatwork/contao-multicolumnwizard-bundle,
                     # terminal42/notification_center and terminal42/contao-mp_forms do not support it so far.

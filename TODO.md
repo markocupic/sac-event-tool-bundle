@@ -100,7 +100,7 @@ prüft (inkl. «Mehrere bearbeiten», Ausschneiden, Toggle, Versionen, Clipboard
 - [ ] Twig: `|insert_tag_raw` → `|insert_tag_html` (Reihenfolge `foo|raw|insert_tag_html`), Twig-Variable `request_token` → `contao.request_token`.
 - [ ] Twig: `{{ insert_tag('insert_module::…')|raw }}` → `{{ frontend_module(…) }}`.
 - [ ] Verbleibende `.html5`-Templates in Twig umwandeln.
-- [ ] `composer.json`: `contao/core-bundle` auf `^5.7 || ^6.0` setzen.
+- [x] `composer.json`: `contao/core-bundle` auf `^5.7 || ^6.0` setzen.
 
 ## Sonstiges
 
