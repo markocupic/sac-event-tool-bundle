@@ -37,9 +37,6 @@ final class ReminderScheduleTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider dueEndDateProvider
-     */
     #[DataProvider('dueEndDateProvider')]
     public function testDueEndDateMax(string $endDate, string $now, int $firstOffset, bool $expectedDue): void
     {
@@ -58,9 +55,6 @@ final class ReminderScheduleTest extends TestCase
         yield 'across DST change' => ['2026-10-20 12:00', '2026-10-27 03:45', 7, true];
     }
 
-    /**
-     * @dataProvider notificationDueProvider
-     */
     #[DataProvider('notificationDueProvider')]
     public function testIsNotificationDue(string|null $lastSentAt, string $now, int $interval, bool $expected): void
     {

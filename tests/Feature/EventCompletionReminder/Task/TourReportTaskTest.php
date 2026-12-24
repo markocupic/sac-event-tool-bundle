@@ -24,9 +24,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class TourReportTaskTest extends ContaoTestCase
 {
-    /**
-     * @dataProvider supportsProvider
-     */
     #[DataProvider('supportsProvider')]
     public function testSupports(string $eventType, bool $expected): void
     {

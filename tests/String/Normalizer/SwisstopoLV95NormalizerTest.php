@@ -22,8 +22,6 @@ final class SwisstopoLV95NormalizerTest extends TestCase
 {
     /**
      * A valid (or normalizable) input is returned as a clean "easting,northing" string.
-     *
-     * @dataProvider provideNormalizableCoords
      */
     #[DataProvider('provideNormalizableCoords')]
     public function testNormalizeReturnsNormalizedCoords(string $input, string $expected): void
@@ -33,8 +31,6 @@ final class SwisstopoLV95NormalizerTest extends TestCase
 
     /**
      * Anything that cannot be turned into a valid LV95 coordinate yields an empty string.
-     *
-     * @dataProvider provideUnsanitizableCoords
      */
     #[DataProvider('provideUnsanitizableCoords')]
     public function testNormalizeReturnsEmptyStringForInvalidInput(string $input): void

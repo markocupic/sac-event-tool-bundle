@@ -114,8 +114,7 @@ Wer eigene Nachrichten mit niedriger Priorität hat, kann dieses Interface ebenf
 ### Geänderte Klassen (nur relevant, wenn Code des Event-Tools erweitert wird)
 
 - **`Feature\AutoPublishEvents\EventPublisher`**: Der Konstruktor erwartet statt `EntityCacheTags` jetzt
-  `Markocupic\SacEventToolBundle\Cache\CacheTagInvalidator`. Dieser verwendet je nach Contao-Version
-  `contao.cache.entity_tags` (5.3) oder `contao.cache.tag_manager` (6).
+  `Contao\CoreBundle\Cache\CacheTagManager` (`contao.cache.tag_manager`).
 - **Voter**: `voteOnAttribute()` bzw. `vote()` haben das zusätzliche optionale Argument
   `Symfony\Component\Security\Core\Authorization\Voter\Vote|null $vote = null` (Symfony 7.3+/8). Wer einen Voter des
   Event-Tools erweitert, muss die Signatur anpassen.
@@ -145,7 +144,6 @@ Wer eigene Nachrichten mit niedriger Priorität hat, kann dieses Interface ebenf
 ### Entwicklung
 
 - PHPUnit wird nicht mehr über `tools/phpunit` installiert, sondern ist Teil von `require-dev`. Die Tests laufen mit
-  `composer unit-tests` (PHPUnit 9 unter Contao 5.3, PHPUnit 12 ab Contao 5.7).
-- Data Provider tragen sowohl die Annotation `@dataProvider` (PHPUnit 9) als auch das Attribut `#[DataProvider]`
-  (PHPUnit 12).
+  `composer unit-tests` (PHPUnit 12).
+- Data Provider verwenden nur noch das Attribut `#[DataProvider]`, die Annotation `@dataProvider` wurde entfernt.
 - `tools/ecs` benötigt nur noch `markocupic/easy-coding-standard`.

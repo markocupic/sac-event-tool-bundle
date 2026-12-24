@@ -36,7 +36,6 @@ class EventRegistrationCreatorTest extends ContaoTestCase
     private const int NOW = 1_700_000_000;
 
     /**
-     * @dataProvider subscriptionStateProvider
      *
      * @param array<string, mixed> $eventOverrides
      */

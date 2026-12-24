@@ -49,9 +49,6 @@ class CsvMemberReaderTest extends TestCase
         fclose($stream);
     }
 
-    /**
-     * @dataProvider skippableFirstFieldProvider
-     */
     #[DataProvider('skippableFirstFieldProvider')]
     public function testReadStreamSkipsInvalidMemberIds(string $rawId): void
     {

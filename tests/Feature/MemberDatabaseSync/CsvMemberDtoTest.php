@@ -52,9 +52,6 @@ class CsvMemberDtoTest extends TestCase
         $this->assertSame('0.00', $dto->debit);
     }
 
-    /**
-     * @dataProvider honoraryMemberProvider
-     */
     #[DataProvider('honoraryMemberProvider')]
     public function testHonoraryMemberMapping(string $raw, int $expected): void
     {
@@ -96,9 +93,6 @@ class CsvMemberDtoTest extends TestCase
         $this->assertSame(['1234'], $dto->sectionId);
     }
 
-    /**
-     * @dataProvider genderProvider
-     */
     #[DataProvider('genderProvider')]
     public function testGenderMapping(string $rawUtf8, string $expected): void
     {
@@ -120,9 +114,6 @@ class CsvMemberDtoTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider countryProvider
-     */
     #[DataProvider('countryProvider')]
     public function testCountryNormalization(string $raw, string $expected): void
     {
@@ -154,9 +145,6 @@ class CsvMemberDtoTest extends TestCase
         $this->assertSame('AT', $dto->country);
     }
 
-    /**
-     * @dataProvider languageProvider
-     */
     #[DataProvider('languageProvider')]
     public function testLanguageMapping(string $raw, string $expected): void
     {

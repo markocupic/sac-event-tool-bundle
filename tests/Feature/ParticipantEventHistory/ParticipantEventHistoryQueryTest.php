@@ -38,9 +38,6 @@ final class ParticipantEventHistoryQueryTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider historyStartProvider
-     */
     #[DataProvider('historyStartProvider')]
     public function testHistoryStart(string $now, string $expected): void
     {

@@ -27,9 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 final class EventRegistrationSacMemberIdToIntMigrationTest extends TestCase
 {
-    /**
-     * @dataProvider sacMemberIdProvider
-     */
     #[DataProvider('sacMemberIdProvider')]
     public function testToSacMemberId(string $value, int $expected): void
     {

@@ -20,9 +20,6 @@ use PHPUnit\Framework\TestCase;
 
 final class EventStatsQueryTest extends TestCase
 {
-    /**
-     * @dataProvider ageGroupProvider
-     */
     #[DataProvider('ageGroupProvider')]
     public function testGetAgeGroup(int|null $age, string $expected): void
     {

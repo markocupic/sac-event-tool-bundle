@@ -257,7 +257,7 @@ HTML-Mail im Worker: Das Notification Center wandelt im HTML relative URLs mit `
 - `contao/languages/en/...` (deutscher Inhalt; wird per composer-file-copier nach `de` kopiert)
 - `config/services.yaml`: kein Eintrag nötig (Autowiring; `$sacevtLocale` ist gebunden)
 
-## Tests (PHPUnit 9.6, `composer unit-tests`)
+## Tests (PHPUnit, `composer unit-tests`)
 
 - `TourReportTaskTest`: `supports()` je Eventtyp, `isOpen()` mit und ohne Bericht
 - `ParticipationConfirmationTaskTest`: `supports()` je Eventtyp; keine akzeptierten oder Wartelisten-Anmeldungen, keine Bestätigung, mindestens eine Bestätigung; Abfrage berücksichtigt nur akzeptierte und Wartelisten-Anmeldungen

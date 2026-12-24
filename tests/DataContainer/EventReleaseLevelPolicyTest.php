@@ -24,7 +24,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class EventReleaseLevelPolicyTest extends ContaoTestCase
 {
     /**
-     * @dataProvider validLevelsProvider
      *
      * @param list<int> $otherLevels
      */
@@ -45,7 +44,6 @@ final class EventReleaseLevelPolicyTest extends ContaoTestCase
     }
 
     /**
-     * @dataProvider invalidLevelsProvider
      *
      * @param list<int> $otherLevels
      */

@@ -27,9 +27,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ParticipationConfirmationTaskTest extends ContaoTestCase
 {
-    /**
-     * @dataProvider supportsProvider
-     */
     #[DataProvider('supportsProvider')]
     public function testSupports(string $eventType, bool $expected): void
     {
@@ -49,8 +46,6 @@ final class ParticipationConfirmationTaskTest extends ContaoTestCase
     /**
      * "registrations": number of accepted or waiting-list registrations,
      * "confirmed": how many of them have hasParticipated = 1.
-     *
-     * @dataProvider isOpenProvider
      */
     #[DataProvider('isOpenProvider')]
     public function testIsOpen(int $registrations, int $confirmed, bool $expectedOpen): void

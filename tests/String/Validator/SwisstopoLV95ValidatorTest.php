@@ -20,18 +20,12 @@ use PHPUnit\Framework\TestCase;
 
 final class SwisstopoLV95ValidatorTest extends TestCase
 {
-    /**
-     * @dataProvider provideValidCoords
-     */
     #[DataProvider('provideValidCoords')]
     public function testIsValidSwisstopoCoordsWithValidValues(string $coords): void
     {
         $this->assertTrue(SwisstopoLV95Validator::isValid($coords));
     }
 
-    /**
-     * @dataProvider provideInvalidCoords
-     */
     #[DataProvider('provideInvalidCoords')]
     public function testIsValidSwisstopoCoordsWithInvalidValues(string $coords): void
     {

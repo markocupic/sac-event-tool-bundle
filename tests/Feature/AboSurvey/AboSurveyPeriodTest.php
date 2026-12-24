@@ -37,9 +37,6 @@ final class AboSurveyPeriodTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider stateProvider
-     */
     #[DataProvider('stateProvider')]
     public function testGetState(string $start, string $end, string $now, string $expected): void
     {

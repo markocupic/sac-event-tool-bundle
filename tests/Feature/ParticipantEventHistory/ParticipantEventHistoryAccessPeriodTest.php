@@ -37,9 +37,6 @@ final class ParticipantEventHistoryAccessPeriodTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider accessEndProvider
-     */
     #[DataProvider('accessEndProvider')]
     public function testAccessEnd(string $start, string $end, string $eventState, string|null $rescheduled, int $days, string|null $expected): void
     {

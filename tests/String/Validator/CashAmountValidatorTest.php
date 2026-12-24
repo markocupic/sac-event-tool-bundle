@@ -20,18 +20,12 @@ use PHPUnit\Framework\TestCase;
 
 final class CashAmountValidatorTest extends TestCase
 {
-    /**
-     * @dataProvider provideValidAmounts
-     */
     #[DataProvider('provideValidAmounts')]
     public function testIsValidPositiveAmountWithValidValues(float|int|string $amount): void
     {
         $this->assertTrue(CashAmountValidator::isPositiveCashAmount($amount));
     }
 
-    /**
-     * @dataProvider provideInvalidAmounts
-     */
     #[DataProvider('provideInvalidAmounts')]
     public function testIsValidPositiveAmountWithInvalidValues(mixed $amount): void
     {

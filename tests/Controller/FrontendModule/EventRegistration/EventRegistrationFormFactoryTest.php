@@ -57,9 +57,6 @@ class EventRegistrationFormFactoryTest extends ContaoTestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider consecutiveDaysProvider
-     */
     #[DataProvider('consecutiveDaysProvider')]
     public function testAreConsecutiveDays(string $start, string $end, int $numberOfDates, bool $expected): void
     {

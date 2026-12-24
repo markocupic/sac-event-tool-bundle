@@ -20,9 +20,6 @@ use PHPUnit\Framework\TestCase;
 
 class PhoneNumberFormatterTest extends TestCase
 {
-    /**
-     * @dataProvider validNumberProvider
-     */
     #[DataProvider('validNumberProvider')]
     public function testFormatsValidNumbers(string $input, string $expected): void
     {
@@ -60,9 +57,6 @@ class PhoneNumberFormatterTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider invalidNumberProvider
-     */
     #[DataProvider('invalidNumberProvider')]
     public function testReturnsOriginalOnInvalidInput(string $input): void
     {

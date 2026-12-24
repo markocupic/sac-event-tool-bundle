@@ -46,8 +46,6 @@ class CalendarEventsUtilTest extends ContaoTestCase
 
     /**
      * @param array<int, string> $expected
-     *
-     * @dataProvider coordsProvider
      */
     #[DataProvider('coordsProvider')]
     public function testGetCoordsCH1903AsArray(string $raw, array $expected): void

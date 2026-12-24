@@ -20,18 +20,12 @@ use PHPUnit\Framework\TestCase;
 
 final class DateValidatorTest extends TestCase
 {
-    /**
-     * @dataProvider provideValidDates
-     */
     #[DataProvider('provideValidDates')]
     public function testIsValidDateWithValidValues(string $value, string $format): void
     {
         $this->assertTrue(DateValidator::isValidDate($value, $format));
     }
 
-    /**
-     * @dataProvider provideInvalidDates
-     */
     #[DataProvider('provideInvalidDates')]
     public function testIsValidDateWithInvalidValues(mixed $value, string $format): void
     {
@@ -41,8 +35,6 @@ final class DateValidatorTest extends TestCase
     /**
      * \DateTime::createFromFormat() is tolerant by design. These cases are
      * pinned down here so a future change of behaviour does not go unnoticed.
-     *
-     * @dataProvider provideLenientlyParsedDates
      */
     #[DataProvider('provideLenientlyParsedDates')]
     public function testIsValidDateAcceptsLenientlyParsedValues(string $value, string $format): void
@@ -50,18 +42,12 @@ final class DateValidatorTest extends TestCase
         $this->assertTrue(DateValidator::isValidDate($value, $format));
     }
 
-    /**
-     * @dataProvider provideValidTimestamps
-     */
     #[DataProvider('provideValidTimestamps')]
     public function testIsValidTimestampWithValidValues(int|string $value): void
     {
         $this->assertTrue(DateValidator::isValidTimestamp($value));
     }
 
-    /**
-     * @dataProvider provideInvalidTimestamps
-     */
     #[DataProvider('provideInvalidTimestamps')]
     public function testIsValidTimestampWithInvalidValues(mixed $value): void
     {

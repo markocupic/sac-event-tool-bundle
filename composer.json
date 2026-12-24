@@ -51,7 +51,7 @@
     "require-dev": {
         "contao/manager-plugin": "^2.12",
         "contao/test-case": "^5.7 || ^6.0",
-        "phpunit/phpunit": "^9.5 || ^12.4"
+        "phpunit/phpunit": "^12.4"
     },
     "suggest": {
         "markocupic/contao-backend-event-search": "Event search on the back end start page; shows the event operations of the Event-Tool in the search results"

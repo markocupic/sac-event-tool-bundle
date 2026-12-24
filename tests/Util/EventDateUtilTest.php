@@ -37,9 +37,6 @@ final class EventDateUtilTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider effectiveEndDateProvider
-     */
     #[DataProvider('effectiveEndDateProvider')]
     public function testEffectiveEndDate(string $start, string $end, string $eventState, string|null $rescheduled, string|null $expected): void
     {

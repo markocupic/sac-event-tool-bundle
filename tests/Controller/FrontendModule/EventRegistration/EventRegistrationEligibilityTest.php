@@ -32,7 +32,6 @@ class EventRegistrationEligibilityTest extends ContaoTestCase
     private const int DAY = 86400;
 
     /**
-     * @dataProvider ineligibleEventProvider
      *
      * @param array<string, mixed> $eventOverrides
      */
