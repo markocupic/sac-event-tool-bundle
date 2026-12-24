@@ -52,7 +52,7 @@ class UserExportController extends AbstractBackendController
         $this->initializeContaoFramework();
 
         // POST: the form widgets of Contao only read their values from the POST data
-        $form = $this->userExportFormFactory->create($request, Request::METHOD_POST);
+        $form = $this->userExportFormFactory->create($request, Request::METHOD_POST, true);
 
         if ($form->isSubmitted() && $form->validate()) {
             $exportRequest = UserExportRequest::fromArray($request->request->all());

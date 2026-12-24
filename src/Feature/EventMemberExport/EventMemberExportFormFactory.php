@@ -32,10 +32,17 @@ class EventMemberExportFormFactory
     ) {
     }
 
-    public function create(Request $request, string $method): Form
+    /**
+     * @param bool $backendStyles true: the fields get the CSS classes of the Contao backend (tl_text, tl_select, tl_submit)
+     */
+    public function create(Request $request, string $method, bool $backendStyles = false): Form
     {
         $form = $this->createForm(self::FORM_ID, $method);
         $form->setAction($request->getUri());
+
+        $textClass = $backendStyles ? ['class' => 'tl_text'] : [];
+        $selectClass = $backendStyles ? ['class' => 'tl_select'] : [];
+        $submitClass = $backendStyles ? ['class' => 'tl_submit'] : [];
 
         $form->addFormField(EventMemberExportFilter::FIELD_EVENT_TYPE, [
             'label' => ['Event-Typ auswählen', ''],
@@ -45,19 +52,20 @@ class EventMemberExportFormFactory
                 EventType::TOUR => 'Tour',
                 EventType::COURSE => 'Kurs',
             ],
+            'eval' => $selectClass,
         ]);
 
         $form->addFormField(EventMemberExportFilter::FIELD_START_DATE, [
             // Contao renders a native date picker for "rgxp date", which submits the date as Y-m-d
             'label' => 'Startdatum',
             'inputType' => 'text',
-            'eval' => ['rgxp' => 'date', 'mandatory' => true],
+            'eval' => ['rgxp' => 'date', 'mandatory' => true, ...$textClass],
         ]);
 
         $form->addFormField(EventMemberExportFilter::FIELD_END_DATE, [
             'label' => 'Enddatum',
             'inputType' => 'text',
-            'eval' => ['rgxp' => 'date', 'mandatory' => true],
+            'eval' => ['rgxp' => 'date', 'mandatory' => true, ...$textClass],
         ]);
 
         $form->addFormField(EventMemberExportFilter::FIELD_MOUNTAIN_GUIDE, [
@@ -71,6 +79,7 @@ class EventMemberExportFormFactory
             'inputType' => 'submit',
             'value' => 'Export starten',
             'default' => 'Export starten',
+            'eval' => $submitClass,
         ]);
 
         return $form;

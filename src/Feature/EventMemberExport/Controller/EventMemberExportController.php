@@ -52,7 +52,7 @@ class EventMemberExportController extends AbstractBackendController
         $this->initializeContaoFramework();
 
         // POST: the form widgets of Contao only read their values from the POST data
-        $form = $this->eventMemberExportFormFactory->create($request, Request::METHOD_POST);
+        $form = $this->eventMemberExportFormFactory->create($request, Request::METHOD_POST, true);
         $error = '';
 
         if ($form->isSubmitted() && $form->validate()) {

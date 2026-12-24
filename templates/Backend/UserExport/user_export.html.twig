@@ -22,8 +22,22 @@
             margin-bottom: 4px;
         }
 
-        .sac-pilatus-user-export .widget select[multiple] {
+        /* The fields have the classes of the Contao backend (tl_select, tl_mselect), which are 100% wide */
+        .sac-pilatus-user-export .widget .tl_select,
+        .sac-pilatus-user-export .widget .tl_mselect {
+            max-width: 640px;
+        }
+
+        /* A list with several rows instead of a drop-down menu */
+        .sac-pilatus-user-export .widget .tl_mselect {
+            height: auto;
             min-height: 12em;
+            padding: 5px 6px 6px;
+            background-image: none;
+        }
+
+        .sac-pilatus-user-export .widget .tl_submit {
+            align-self: flex-start;
         }
     </style>
     <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
@@ -37,7 +51,6 @@
             }
 
             const submit = form.querySelector('button[type="submit"]');
-            submit?.classList.add('tl_submit');
 
             // Only show the filter that belongs to the selected export
             const filters = {
