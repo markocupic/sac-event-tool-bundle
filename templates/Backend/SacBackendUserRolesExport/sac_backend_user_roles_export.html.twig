@@ -1,8 +1,10 @@
 {% extends "@Contao/be_main" %}
 
 {% block main_content %}
-    <div class="tl_listing_container sac-pilatus-user-role-export">
-        <h3 class="sac-pilatus-user-role-export--headline">Export Vereinsfunktionen</h3>
+    {# The form starts a file download, which Turbo cannot handle #}
+    <div class="tl_listing_container sac-pilatus-user-role-export" data-turbo="false">
+        <h3 class="sac-pilatus-user-role-export--headline">{{ headline }}</h3>
+        <p class="tl_help">Mehrere Rollen lassen sich mit gedrückter Ctrl-/Cmd-Taste auswählen. Ohne Auswahl werden alle Benutzer exportiert.</p>
         {{ form|raw }}
     </div>
     <style{{ attrs().setIfExists('nonce', csp_nonce('style-src')) }}>
@@ -19,20 +21,66 @@
         .sac-pilatus-user-role-export .widget > label {
             margin-bottom: 4px;
         }
+
+        /*
+         * The form is rendered with the front end widgets of Contao. A CSS class set in the
+         * field configuration ends up on the row, the label and the field, so the look of
+         * the back end fields (.tl_text, .tl_select, .tl_submit) is applied here instead.
+         */
+        .sac-pilatus-user-role-export .widget input.text,
+        .sac-pilatus-user-role-export .widget select {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 640px;
+            height: 30px;
+            margin: 3px 0;
+            padding: 5px 6px 6px;
+            background-color: var(--form-bg);
+            border: 1px solid var(--form-border);
+            border-radius: var(--border-radius);
+        }
+
+        /* A list with several rows */
+        .sac-pilatus-user-role-export .widget select[multiple] {
+            height: auto;
+            min-height: 12em;
+        }
+
+        .sac-pilatus-user-role-export .widget button.submit {
+            box-sizing: border-box;
+            align-self: flex-start;
+            height: 30px;
+            padding: 7px 12px;
+            cursor: pointer;
+            background: var(--form-button);
+            border: 1px solid var(--form-border);
+            border-radius: var(--border-radius);
+            transition: background .2s ease;
+        }
+
+        .sac-pilatus-user-role-export .widget button.submit:hover {
+            background-color: var(--form-button-hover);
+        }
     </style>
     <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
-        ((callback) => 'loading' === document.readyState ? document.addEventListener('DOMContentLoaded', callback) : callback())(() => { // Turbo-safe DOM ready (Contao 6)
-            document.querySelector(' .sac-pilatus-user-role-export .widget button')?.classList.add('tl_submit');
-        });
+        // Turbo-safe DOM ready: the script is evaluated again on every visit
+        ((callback) => 'loading' === document.readyState ? document.addEventListener('DOMContentLoaded', callback) : callback())(() => {
+            const form = document.querySelector('.sac-pilatus-user-role-export form');
 
-        const form = document.querySelector('.hasteform_form-user-export');
-
-        if (form) form.addEventListener('submit', (e) => {
-            const button = form.querySelector('button[type="submit"]');
-            if (button) {
-                window.setTimeout(() => button.disabled = false, 100);
+            if (!form) {
+                return;
             }
+
+            const submit = form.querySelector('button[type="submit"]');
+
+            // The response is a file download, so the page stays: enable the button again
+            form.addEventListener('submit', () => {
+                window.setTimeout(() => {
+                    if (submit) {
+                        submit.disabled = false;
+                    }
+                }, 100);
+            });
         });
     </script>
 {% endblock %}
-

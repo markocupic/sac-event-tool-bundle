@@ -71,15 +71,12 @@ class SacBackendUserRolesExportController extends AbstractBackendController
 
         $headline = $this->translator->trans('MOD.'.self::BACKEND_MODULE_TYPE.'.0', [], 'contao_default');
 
-        $response = $this->render('@MarkocupicSacEventTool/Backend/SacBackendUserRolesExport/sac_backend_user_roles_export.html.twig', [
+        // The form starts a file download: Turbo is disabled in the template (data-turbo="false")
+        return $this->render('@MarkocupicSacEventTool/Backend/SacBackendUserRolesExport/sac_backend_user_roles_export.html.twig', [
             'title' => $headline,
             'headline' => $headline,
             'form' => $this->getForm($this->requestStack->getCurrentRequest())->generate(),
         ]);
-
-        $response->headers->set('Turbo-Visit', 'false');
-
-        return $response;
     }
 
     private function sortByUserRoleCallback(): callable
@@ -129,7 +126,8 @@ class SacBackendUserRolesExportController extends AbstractBackendController
 
     private function getForm(Request $request): Form
     {
-        $form = $this->createFormInstance(formId: 'form-user-export', method: 'GET');
+        // POST: the form widgets of Contao only read their values from the POST data
+        $form = $this->createFormInstance(formId: 'form-user-export', method: Request::METHOD_POST);
         $form->setAction($request->getUri());
 
         $form->addFormField('user-roles', [
@@ -151,9 +149,9 @@ class SacBackendUserRolesExportController extends AbstractBackendController
             'default' => 'Export starten',
         ]);
 
-        if ($form->validate() && $request->query->has('submit')) {
-            $keepRolesInOneLine = !empty($request->query->get('keep-groups-in-one-line'));
-            $filterRoles = empty($request->query->all()['user-roles']) ? [] : $request->query->all()['user-roles'];
+        if ($form->isSubmitted() && $form->validate()) {
+            $keepRolesInOneLine = !empty($request->request->get('keep-groups-in-one-line'));
+            $filterRoles = empty($request->request->all()['user-roles']) ? [] : (array) $request->request->all()['user-roles'];
             $tableName = self::TABLE_NAME;
             $columns = self::COLUMNS;
             $filterKey = self::FILTER_KEY;
