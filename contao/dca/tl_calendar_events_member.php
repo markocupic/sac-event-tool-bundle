@@ -81,7 +81,7 @@ $GLOBALS['TL_DCA']['tl_calendar_events_member'] = [
 				'class'                  => 'download_event_registration_list_csv',
 				'custom_glob_op'         => true,
 				'custom_glob_op_options' => ['add_to_menu_group' => 'registration', 'sorting' => 80],
-				'href'                   => 'action=downloadEventRegistrationListCsv&key=noref', // Adding the "key" param to the url will prevent Contao of saving the url in the referer list: https://github.com/contao/contao/blob/178b1daf7a090fcb36351502705f4ce8ac57add6/core-bundle/src/EventListener/StoreRefererListener.php#L88C1-L88C1
+				'href'                   => 'action=downloadEventRegistrationListCsv',
 				'icon'                   => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/file-excel-regular.svg', 'markocupic_sac_event_tool'),
 			],
 			'downloadEventRegistrationListDocx' => [
@@ -89,7 +89,7 @@ $GLOBALS['TL_DCA']['tl_calendar_events_member'] = [
 				'class'                  => 'download_event_registration_list_docx',
 				'custom_glob_op'         => true,
 				'custom_glob_op_options' => ['add_to_menu_group' => 'registration', 'sorting' => 70],
-				'href'                   => 'action=downloadEventRegistrationListDocx&key=noref', // Adding the "key" param to the url will prevent Contao of saving the url in the referer list: https://github.com/contao/contao/blob/178b1daf7a090fcb36351502705f4ce8ac57add6/core-bundle/src/EventListener/StoreRefererListener.php#L88C1-L88C1
+				'href'                   => 'action=downloadEventRegistrationListDocx',
 				'icon'                   => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/file-word-regular.svg', 'markocupic_sac_event_tool'),
 			],
 			'writeTourReport'                   => [

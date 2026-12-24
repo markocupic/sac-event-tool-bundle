@@ -55,7 +55,7 @@ $GLOBALS['TL_DCA']['tl_abo_survey'] = [
 		],
 		'global_operations' => [
 			'exportCsv' => [
-				'href'       => 'action=' . AboSurveyTable::ACTION_EXPORT_CSV . '&key=noref', // The "key" param prevents Contao from saving the url in the referer list
+				'href'       => 'action=' . AboSurveyTable::ACTION_EXPORT_CSV,
 				'class'      => 'header_export_csv',
 				'icon'       => System::getContainer()->get('assets.packages')->getUrl('icons/fontawesome/file-excel-regular.svg', 'markocupic_sac_event_tool'),
 				'attributes' => 'data-turbo="false"',
