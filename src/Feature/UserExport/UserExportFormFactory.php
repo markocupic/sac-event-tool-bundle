@@ -30,44 +30,36 @@ class UserExportFormFactory
     ) {
     }
 
-    /**
-     * @param bool $backendStyles true: the fields get the CSS classes of the Contao backend (tl_select, tl_mselect, tl_submit)
-     */
-    public function create(Request $request, string $method, bool $backendStyles = false): Form
+    public function create(Request $request, string $method): Form
     {
         $form = $this->createForm(self::FORM_ID, $method);
         $form->setAction($request->getUri());
-
-        $selectClass = $backendStyles ? ['class' => 'tl_select'] : [];
-        $multiSelectEval = $backendStyles ? ['multiple' => true, 'class' => 'tl_mselect'] : ['multiple' => true];
-        $submitClass = $backendStyles ? ['class' => 'tl_submit'] : [];
 
         $form->addFormField(UserExportRequest::FIELD_EXPORT_TYPE, [
             'label' => ['Export auswählen', ''],
             'inputType' => 'select',
             'options' => UserExportType::getOptions(),
-            'eval' => $selectClass,
         ]);
 
         $form->addFormField(UserExportType::UserRoles->getFilterFieldName(), [
             'label' => ['Benutzerrollen-Filter (ODER-Verknüpfung)', ''],
             'inputType' => 'select',
             'options' => $this->userExportHelper->getAvailableUserRoles(),
-            'eval' => $multiSelectEval,
+            'eval' => ['multiple' => true],
         ]);
 
         $form->addFormField(UserExportType::UserGroups->getFilterFieldName(), [
             'label' => ['Backend-Benutzergruppen-Filter (ODER-Verknüpfung)', ''],
             'inputType' => 'select',
             'options' => $this->userExportHelper->getAvailableUserGroups(),
-            'eval' => $multiSelectEval,
+            'eval' => ['multiple' => true],
         ]);
 
         $form->addFormField(UserExportType::MemberGroups->getFilterFieldName(), [
             'label' => ['Frontend-Benutzergruppen-Filter (ODER-Verknüpfung)', ''],
             'inputType' => 'select',
             'options' => $this->userExportHelper->getAvailableMemberGroups(),
-            'eval' => $multiSelectEval,
+            'eval' => ['multiple' => true],
         ]);
 
         $form->addFormField(UserExportRequest::FIELD_KEEP_ROLES_IN_ONE_LINE, [
@@ -80,7 +72,6 @@ class UserExportFormFactory
             'inputType' => 'submit',
             'value' => 'Export starten',
             'default' => 'Export starten',
-            'eval' => $submitClass,
         ]);
 
         return $form;
