@@ -58,7 +58,7 @@ vorausgesetzt».
 |---------------------------------------------|--------------------------|
 | PHP                                         | ^8.4                     |
 | `contao/core-bundle`, `calendar-bundle`, `newsletter-bundle` | ^5.7 \|\| ^6.0 |
-| Symfony-Komponenten                         | ^6.4 \|\| ^7.0 \|\| ^8.0 |
+| Symfony-Komponenten                         | ^7.4 \|\| ^8.0         |
 
 > **Achtung:** Unter Contao 6 lässt sich das Event-Tool noch nicht installieren. Diese Abhängigkeiten unterstützen
 > Contao 6 bisher nicht:
