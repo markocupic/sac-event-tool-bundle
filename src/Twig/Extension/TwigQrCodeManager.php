@@ -17,22 +17,14 @@ namespace Markocupic\SacEventToolBundle\Twig\Extension;
 use Contao\CalendarEventsModel;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Markocupic\SacEventToolBundle\Util\CalendarEventsUtil;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigQrCodeManager extends AbstractExtension
+class TwigQrCodeManager
 {
     public function __construct(
         private readonly CalendarEventsUtil $calendarEventsUtil,
         private readonly ContaoFramework $framework,
     ) {
-    }
-
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('getEventQrCode', [$this, 'getEventQrCode']),
-        ];
     }
 
     /**
@@ -43,6 +35,7 @@ class TwigQrCodeManager extends AbstractExtension
      *
      * @see: https://docs.contao.org/dev/framework/asset-management.
      */
+    #[AsTwigFunction('getEventQrCode')]
     public function getEventQrCode(CalendarEventsModel|int $varEvent): string
     {
         if (\is_int($varEvent)) {

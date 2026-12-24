@@ -44,6 +44,7 @@
         "symfony/string": "^7.4 || ^8.0",
         "symfony/webpack-encore-bundle": "^v2.0",
         "terminal42/notification_center": "^2.0",
+        "twig/twig": "^3.21",
         "mvo/contao-group-widget": "^1.6",
         "rbdwllr/reallysimplejwt": "^4.0",
         "terminal42/contao-mp_forms": "^5.0"

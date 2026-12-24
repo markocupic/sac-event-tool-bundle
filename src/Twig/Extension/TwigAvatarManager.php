@@ -17,20 +17,12 @@ namespace Markocupic\SacEventToolBundle\Twig\Extension;
 use Contao\MemberModel;
 use Contao\UserModel;
 use Markocupic\SacEventToolBundle\Avatar\Avatar;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigAvatarManager extends AbstractExtension
+class TwigAvatarManager
 {
     public function __construct(private readonly Avatar $avatar)
     {
-    }
-
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('getAvatarResourcePath', [$this, 'getAvatarResourcePath']),
-        ];
     }
 
     /**
@@ -41,6 +33,7 @@ class TwigAvatarManager extends AbstractExtension
      *
      * @see: https://docs.contao.org/dev/framework/asset-management.
      */
+    #[AsTwigFunction('getAvatarResourcePath')]
     public function getAvatarResourcePath(MemberModel|UserModel|null $userModel): string
     {
         return $this->avatar->getAvatarResourcePath($userModel);

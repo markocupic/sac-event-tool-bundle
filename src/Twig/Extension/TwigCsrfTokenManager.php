@@ -15,22 +15,15 @@ declare(strict_types=1);
 namespace Markocupic\SacEventToolBundle\Twig\Extension;
 
 use Contao\CoreBundle\Csrf\ContaoCsrfTokenManager;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigCsrfTokenManager extends AbstractExtension
+class TwigCsrfTokenManager
 {
     public function __construct(private readonly ContaoCsrfTokenManager $csrfTokenManager)
     {
     }
 
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('get_csrf_token', [$this, 'getCsrfToken']),
-        ];
-    }
-
+    #[AsTwigFunction('get_csrf_token')]
     public function getCsrfToken(): string
     {
         return $this->csrfTokenManager->getDefaultTokenValue();

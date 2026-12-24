@@ -17,47 +17,34 @@ namespace Markocupic\SacEventToolBundle\Twig\Extension;
 use Contao\CoreBundle\Framework\Adapter;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\StringUtil;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFilter;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigStringUtilManager extends AbstractExtension
+class TwigStringUtilManager
 {
     public function __construct(private readonly ContaoFramework $framework)
     {
     }
 
-    public function getFilters(): array
-    {
-        return [
-            new TwigFilter('convert_basic_entities', [$this, 'convertBasicEntities']),
-            new TwigFilter('decode_entities', [$this, 'decodeEntities']),
-            new TwigFilter('revert_input_encoding', [$this, 'revertInputEncoding']),
-        ];
-    }
-
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('substr', [$this, 'substr']),
-        ];
-    }
-
+    #[AsTwigFilter('convert_basic_entities')]
     public function convertBasicEntities(string $str): string
     {
         return $this->getStringUtil()->convertBasicEntities($str);
     }
 
+    #[AsTwigFilter('decode_entities')]
     public function decodeEntities(string $str): string
     {
         return $this->getStringUtil()->decodeEntities($str);
     }
 
+    #[AsTwigFilter('revert_input_encoding')]
     public function revertInputEncoding(string $str): string
     {
         return $this->getStringUtil()->revertInputEncoding($str);
     }
 
+    #[AsTwigFunction('substr')]
     public function substr($strString, $intNumberOfChars, string $strEllipsis = ' …'): string
     {
         return $this->getStringUtil()->substr($strString, $intNumberOfChars, $strEllipsis);

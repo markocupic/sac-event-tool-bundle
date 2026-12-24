@@ -21,10 +21,9 @@ use Contao\Events;
 use Contao\FrontendTemplate;
 use Markocupic\SacEventToolBundle\Util\CalendarEventsUtil;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigSchemaOrgDataManager extends AbstractExtension
+class TwigSchemaOrgDataManager
 {
     private Adapter $events;
 
@@ -37,14 +36,7 @@ class TwigSchemaOrgDataManager extends AbstractExtension
         $this->events = $this->framework->getAdapter(Events::class);
     }
 
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('add_event_schema_org_data', [$this, 'addEventSchemaOrgData']),
-            new TwigFunction('get_event_schema_org_data', [$this, 'getEventSchemaOrgData']),
-        ];
-    }
-
+    #[AsTwigFunction('add_event_schema_org_data')]
     public function addEventSchemaOrgData(CalendarEventsModel $model, FrontendTemplate $template): void
     {
         $this->framework->initialize();
@@ -52,6 +44,7 @@ class TwigSchemaOrgDataManager extends AbstractExtension
         $template->addSchemaOrg($this->getEventSchemaOrgData($model, $template));
     }
 
+    #[AsTwigFunction('get_event_schema_org_data')]
     public function getEventSchemaOrgData(CalendarEventsModel $model, FrontendTemplate $template): array
     {
         $this->framework->initialize();

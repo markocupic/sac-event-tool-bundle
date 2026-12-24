@@ -19,10 +19,9 @@ use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\CoreBundle\Security\Authentication\Token\TokenChecker;
 use Contao\MemberModel;
 use Contao\UserModel;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigLoggedInFrontendUserManager extends AbstractExtension
+class TwigLoggedInFrontendUserManager
 {
     private Adapter $memberAdapter;
 
@@ -38,16 +37,6 @@ class TwigLoggedInFrontendUserManager extends AbstractExtension
         $this->userAdapter = $this->framework->getAdapter(UserModel::class);
     }
 
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('has_logged_in_frontend_user', [$this, 'hasLoggedInFrontendUser']),
-            new TwigFunction('get_logged_in_frontend_user', [$this, 'getLoggedInFrontendUser']),
-            new TwigFunction('has_backend_account', [$this, 'hasBackendAccount']),
-            new TwigFunction('current_user_backend_account', [$this, 'getCurrentUserBackendAccount']),
-        ];
-    }
-
     /**
      * Returns true if a Contao frontend member is logged in.
      *
@@ -56,6 +45,7 @@ class TwigLoggedInFrontendUserManager extends AbstractExtension
      *
      * @see: https://docs.contao.org/dev/framework/asset-management.
      */
+    #[AsTwigFunction('has_logged_in_frontend_user')]
     public function hasLoggedInFrontendUser(): bool
     {
         return $this->tokenChecker->hasFrontendUser();
@@ -70,6 +60,7 @@ class TwigLoggedInFrontendUserManager extends AbstractExtension
      *
      * @see: https://docs.contao.org/dev/framework/asset-management.
      */
+    #[AsTwigFunction('get_logged_in_frontend_user')]
     public function getLoggedInFrontendUser(): MemberModel|null
     {
         if ($this->tokenChecker->hasFrontendUser()) {
@@ -88,6 +79,7 @@ class TwigLoggedInFrontendUserManager extends AbstractExtension
      *
      * @return bool true if a backend account exists, false otherwise
      */
+    #[AsTwigFunction('has_backend_account')]
     public function hasBackendAccount(): bool
     {
         return null !== $this->getCurrentUserBackendAccount();
@@ -108,6 +100,7 @@ class TwigLoggedInFrontendUserManager extends AbstractExtension
      *
      * @return UserModel|null the backend user account model or null if no valid account is found
      */
+    #[AsTwigFunction('current_user_backend_account')]
     public function getCurrentUserBackendAccount(): UserModel|null
     {
         if (!$this->tokenChecker->hasFrontendUser()) {

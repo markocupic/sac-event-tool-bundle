@@ -18,10 +18,9 @@ use Contao\CalendarEventsModel;
 use Contao\CoreBundle\Framework\Adapter;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Markocupic\SacEventToolBundle\Util\CalendarEventsUtil;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFunction;
+use Twig\Attribute\AsTwigFunction;
 
-class TwigEventDataManager extends AbstractExtension
+class TwigEventDataManager
 {
     private Adapter $calendarEventsModel;
 
@@ -32,14 +31,7 @@ class TwigEventDataManager extends AbstractExtension
         $this->calendarEventsModel = $this->framework->getAdapter(CalendarEventsModel::class);
     }
 
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('get_event_by_pk', [$this, 'getEventByPk']),
-            new TwigFunction('get_event_data', [$this, 'getEventData']),
-        ];
-    }
-
+    #[AsTwigFunction('get_event_data')]
     public function getEventData(CalendarEventsModel $model, string $prop): mixed
     {
         $this->framework->initialize();
@@ -47,6 +39,7 @@ class TwigEventDataManager extends AbstractExtension
         return $this->calendarEventsUtil->getEventData($model, $prop);
     }
 
+    #[AsTwigFunction('get_event_by_pk')]
     public function getEventByPk($id): CalendarEventsModel|null
     {
         $this->framework->initialize();

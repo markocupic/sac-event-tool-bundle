@@ -17,22 +17,15 @@ namespace Markocupic\SacEventToolBundle\Twig\Extension;
 use ScssPhp\ScssPhp\Compiler;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
+use Twig\Attribute\AsTwigFilter;
 
-class TwigScssManager extends AbstractExtension
+class TwigScssManager
 {
     public function __construct(private readonly CacheInterface $cache)
     {
     }
 
-    public function getFilters(): array
-    {
-        return [
-            new TwigFilter('scss', [$this, 'scssParser'], ['is_safe' => ['html']]),
-        ];
-    }
-
+    #[AsTwigFilter('scss', isSafe: ['html'])]
     public function scssParser(string $str): string
     {
         $cacheKey = 'scss_'.md5($str);
