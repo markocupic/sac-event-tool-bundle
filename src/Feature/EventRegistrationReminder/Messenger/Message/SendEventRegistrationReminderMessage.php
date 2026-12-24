@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace Markocupic\SacEventToolBundle\Feature\EventRegistrationReminder\Messenger\Message;
 
-use Markocupic\SacEventToolBundle\Messenger\Message\LowPriorityMessageInterface;
+use Symfony\Component\Messenger\Attribute\AsMessage;
 
 /**
  * Dispatched by EventRegistrationReminderCron:
  * one message = one reminder to one user (tl_user) for one calendar.
  * Handled by SendEventRegistrationReminderHandler.
  */
-readonly class SendEventRegistrationReminderMessage implements LowPriorityMessageInterface
+#[AsMessage(transport: 'contao_prio_low')]
+readonly class SendEventRegistrationReminderMessage
 {
     public function __construct(
         private int $userId,

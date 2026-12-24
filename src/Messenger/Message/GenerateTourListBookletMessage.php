@@ -16,8 +16,10 @@ namespace Markocupic\SacEventToolBundle\Messenger\Message;
 
 use Contao\FrontendUser;
 use Markocupic\SacEventToolBundle\DocxTemplator\OutputType;
+use Symfony\Component\Messenger\Attribute\AsMessage;
 
-readonly class GenerateTourListBookletMessage implements LowPriorityMessageInterface
+#[AsMessage(transport: 'contao_prio_low')]
+readonly class GenerateTourListBookletMessage
 {
     public function __construct(
         private array $ids,

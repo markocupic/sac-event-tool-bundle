@@ -25,7 +25,7 @@ Teilnehmende werten einen Event online aus. Nachdem der Leiter ihre Teilnahme be
 
 ### Versand
 
-- Cron jede Minute (`SendFeedbackRemindersCron`): löscht abgelaufene Aufforderungen, sucht die fälligen und dispatcht pro Aufforderung eine `SendEventFeedbackReminderMessage` (Symfony Messenger, `LowPriorityMessageInterface`).
+- Cron jede Minute (`SendFeedbackRemindersCron`): löscht abgelaufene Aufforderungen, sucht die fälligen und dispatcht pro Aufforderung eine `SendEventFeedbackReminderMessage` (Symfony Messenger, `#[AsMessage(transport: 'contao_prio_low')]`).
 - Fällig: Versandzeitpunkt plus `send_reminder_execution_delay` Sekunden erreicht. Die Verzögerung gibt dem Leiter Zeit, eine versehentliche Teilnahmebestätigung rückgängig zu machen.
 - Vor dem Dispatch wird die Aufforderung belegt (`dispatched = 1`, nur wenn noch nicht belegt). So wird keine Aufforderung doppelt verschickt.
 - Der Handler (`SendEventFeedbackReminderHandler`) prüft erneut: Anmeldung und Event vorhanden, noch keine Auswertung abgegeben, Einrichtung vollständig, Secret gesetzt. Dann versendet er die Benachrichtigung, erhöht `countOnlineEventFeedbackNotifications` und schreibt einen Eintrag ins Contao-Systemlog.

@@ -40,7 +40,7 @@ Leiter und Teilnehmer werden eine einstellbare Anzahl Tage vor dem Event-Start p
 ### Zeitpunkt
 
 - Cron `#[AsCronJob('30 3,4 * * *')]`: zweimal pro Nacht. Der zweite Lauf holt nach, was der erste verpasst hat; doppelte Erinnerungen verhindert `eventReminderSentAt`.
-- Der Cron verschickt nichts selbst, sondern dispatcht pro Event eine `SendEventReminderMessage` (Symfony Messenger, `LowPriorityMessageInterface`). Den Versand übernimmt `SendEventReminderHandler`.
+- Der Cron verschickt nichts selbst, sondern dispatcht pro Event eine `SendEventReminderMessage` (Symfony Messenger, `#[AsMessage(transport: 'contao_prio_low')]`). Den Versand übernimmt `SendEventReminderHandler`.
 
 ## Command
 

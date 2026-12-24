@@ -14,14 +14,15 @@ declare(strict_types=1);
 
 namespace Markocupic\SacEventToolBundle\Feature\EventReminder\Messenger\Message;
 
-use Markocupic\SacEventToolBundle\Messenger\Message\LowPriorityMessageInterface;
+use Symfony\Component\Messenger\Attribute\AsMessage;
 
 /**
  * Dispatched by EventReminderCron, one message per event.
  * Handled by SendEventReminderHandler; a failed delivery is logged, not retried
  * (the "sent" flag is set before sending).
  */
-readonly class SendEventReminderMessage implements LowPriorityMessageInterface
+#[AsMessage(transport: 'contao_prio_low')]
+readonly class SendEventReminderMessage
 {
     public function __construct(private int $eventId)
     {

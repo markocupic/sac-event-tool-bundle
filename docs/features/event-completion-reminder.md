@@ -163,7 +163,7 @@ Backend-Modul «Reminder für Event-Abschluss» (`sac_event_completion_reminder_
 | `Feature\EventCompletionReminder\DataContainer\Calendar` | tl_calendar-Callback: Notification-Optionen (nur passender Typ) |
 | `Feature\EventCompletionReminder\ReminderLog` | `getLastSentAt(userId, calendarId)` (`sentAt`), `countSent(userId, calendarId)` (`reminderCount`), `logNotification(userId, calendarId, notificationId, sentAt, openTaskCount, eventIds)` (Insert bzw. Update mit `reminderCount + 1`, gibt die Log-ID zurück), `markAsDelivered(logId)` |
 | `Feature\EventCompletionReminder\Cron\EventCompletionReminderCron` | `45 1,4 * * *` (zweiter Lauf fängt Verpasstes auf, das Intervall verhindert Duplikate), dispatcht Messages. Misst die Laufzeit mit der Symfony Stopwatch und schreibt sie ins Contao-Systemlog (siehe «Laufzeit») |
-| `Feature\EventCompletionReminder\Messenger\Message\SendEventCompletionReminderMessage` | userId, calendarId; `LowPriorityMessageInterface` |
+| `Feature\EventCompletionReminder\Messenger\Message\SendEventCompletionReminderMessage` | userId, calendarId; `#[AsMessage(transport: 'contao_prio_low')]` |
 | `Feature\EventCompletionReminder\Messenger\MessageHandler\SendEventCompletionReminderHandler` | prüft, loggt, versendet |
 | `Feature\EventCompletionReminder\NotificationType\EventCompletionReminderNotificationType` | `NAME = 'event_completion_reminder'` |
 

@@ -104,12 +104,12 @@ Hinweise zu einzelnen Templates:
 ### Messenger
 
 Contao 6 hat das `Contao\CoreBundle\Messenger\Message\LowPriorityMessageInterface` entfernt. Die Nachrichten des
-Event-Tools implementieren nun das eigene Interface
-`Markocupic\SacEventToolBundle\Messenger\Message\LowPriorityMessageInterface`. Das Event-Tool leitet es selbst an den
-Transport `contao_prio_low` weiter, eine Anpassung der Konfiguration ist nicht nötig.
+Event-Tools tragen stattdessen das Attribut `#[AsMessage(transport: 'contao_prio_low')]`
+(`Symfony\Component\Messenger\Attribute\AsMessage`). Eine Anpassung der Konfiguration ist nicht nötig.
 
-Wer eigene Nachrichten mit niedriger Priorität hat, kann dieses Interface ebenfalls verwenden. Der Transport
-`contao_prio_low` muss vorhanden sein (in der Contao Managed Edition ist er Standard).
+Das zwischenzeitlich vorhandene Interface `Markocupic\SacEventToolBundle\Messenger\Message\LowPriorityMessageInterface`
+wurde wieder entfernt. Eigene Nachrichten, die es implementieren, müssen auf das Attribut umgestellt werden. Der
+Transport `contao_prio_low` muss vorhanden sein (in der Contao Managed Edition ist er Standard).
 
 ### Geänderte Klassen (nur relevant, wenn Code des Event-Tools erweitert wird)
 

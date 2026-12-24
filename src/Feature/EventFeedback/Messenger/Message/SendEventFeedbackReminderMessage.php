@@ -14,13 +14,14 @@ declare(strict_types=1);
 
 namespace Markocupic\SacEventToolBundle\Feature\EventFeedback\Messenger\Message;
 
-use Markocupic\SacEventToolBundle\Messenger\Message\LowPriorityMessageInterface;
+use Symfony\Component\Messenger\Attribute\AsMessage;
 
 /**
  * Dispatched by SendFeedbackRemindersCron: one message = one feedback request
  * (tl_event_feedback_reminder.id). Handled by SendEventFeedbackReminderHandler.
  */
-readonly class SendEventFeedbackReminderMessage implements LowPriorityMessageInterface
+#[AsMessage(transport: 'contao_prio_low')]
+readonly class SendEventFeedbackReminderMessage
 {
     public function __construct(private int $reminderId)
     {

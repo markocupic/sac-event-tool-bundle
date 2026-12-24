@@ -37,7 +37,7 @@ Anmelde-Koordinator bzw. Hauptleiter werden per Notification Center daran erinne
 ### Versand
 
 - Cron: Zeitplan aus `sacevt.feature.event_registration_reminder.cron_schedule` (Default `30 4,5 * * *`, zweimal am Morgen). Der zweite Lauf holt nach, was der erste verpasst hat; das Intervall verhindert Duplikate. Der Tag `contao.cronjob` wird in `MarkocupicSacEventToolExtension` gesetzt, nicht per `#[AsCronJob]`.
-- Der Cron dispatcht pro (Empfänger, Kalender) eine `SendEventRegistrationReminderMessage` (Symfony Messenger, `LowPriorityMessageInterface`). Den Versand übernimmt `SendEventRegistrationReminderHandler`.
+- Der Cron dispatcht pro (Empfänger, Kalender) eine `SendEventRegistrationReminderMessage` (Symfony Messenger, `#[AsMessage(transport: 'contao_prio_low')]`). Den Versand übernimmt `SendEventRegistrationReminderHandler`.
 - Der Handler prüft alles erneut, nimmt einen Lock pro (Empfänger, Kalender), schreibt den Log-Eintrag **vor** dem Versand (lieber ein fehlender als ein doppelter Reminder) und versendet in der Sprache des Benutzers (`tl_user.language`, sonst `sacevt.locale`).
 - Zustellfehler werden ins Error-Log geschrieben und nicht wiederholt.
 

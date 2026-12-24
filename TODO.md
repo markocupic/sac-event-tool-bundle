@@ -54,7 +54,7 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
 
 ### Symfony 7.4 / Twig 3.21
 
-- [ ] `Messenger\Message\LowPriorityMessageInterface` samt Routing nach `contao_prio_low` durch `#[AsMessage(transport: 'contao_prio_low')]` an den Message-Klassen ersetzen. `UPGRADE.md` anpassen.
+- [x] `Messenger\Message\LowPriorityMessageInterface` samt Routing nach `contao_prio_low` durch `#[AsMessage(transport: 'contao_prio_low')]` an den Message-Klassen ersetzen. `UPGRADE.md` anpassen.
 - [ ] Voter: `Vote $vote` als feste Signatur in `voteOnAttribute()`/`vote()`, Behandlung von `null` entfernen.
 - [ ] Twig-Extensions auf die Attribute `#[AsTwigFilter]`/`#[AsTwigFunction]` umstellen (statt `AbstractExtension`).
 
