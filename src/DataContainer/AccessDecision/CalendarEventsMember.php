@@ -27,6 +27,7 @@ use Contao\StringUtil;
 use Markocupic\SacEventToolBundle\Config\BookingType;
 use Markocupic\SacEventToolBundle\Config\EventSubscriptionState;
 use Markocupic\SacEventToolBundle\Config\EventType;
+use Markocupic\SacEventToolBundle\Feature\ParticipationConfirmation\ParticipationConfirmationGuard;
 use Markocupic\SacEventToolBundle\Model\CalendarEventsMemberModel;
 use Markocupic\SacEventToolBundle\Security\Voter\CalendarEventsInstructorInvoiceVoter;
 use Markocupic\SacEventToolBundle\Security\Voter\CalendarEventsVoter;
@@ -41,7 +42,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * - makeFieldsReadonly(): the personal data of online registrations cannot be changed
  * - setGlobalOperations(): only shows the global operations the user is allowed to use
  * - editButton(), deleteButton(), toggleParticipationStateButton(): disable the operations the user is not allowed to use
- *   (the participation can only be confirmed for accepted registrations and registrations on the waiting list)
+ *   (the participation can only be confirmed for accepted registrations and registrations on the waiting list,
+ *   and not before the start day of the event)
+ * - disableParticipationConfirmationBeforeEventStart(): the checkbox in the edit form is disabled before the start day
  */
 class CalendarEventsMember
 {
@@ -93,6 +96,7 @@ class CalendarEventsMember
     public function __construct(
         private readonly ContaoFramework $framework,
         private readonly Packages $packages,
+        private readonly ParticipationConfirmationGuard $participationConfirmationGuard,
         private readonly RequestStack $requestStack,
         private readonly Security $security,
         private readonly TranslatorInterface $translator,
@@ -197,6 +201,40 @@ class CalendarEventsMember
     }
 
     /**
+     * Edit form: the participation cannot be confirmed before the start day of the event
+     * (see ParticipationConfirmationPeriod). The checkbox is disabled and its help text
+     * tells why. This applies to admins as well. A confirmed participation can still be removed.
+     *
+     * The server-side check is CalendarEventsMember::preventInvalidParticipationConfirmation().
+     */
+    #[AsCallback(table: 'tl_calendar_events_member', target: 'config.onload', priority: 90)]
+    public function disableParticipationConfirmationBeforeEventStart(DataContainer $dc): void
+    {
+        // Only the edit form shows input fields ($dc->id is the registration id)
+        if ('edit' !== $this->requestStack->getCurrentRequest()?->query->get('act') || !$dc->id) {
+            return;
+        }
+
+        $registration = $this->calendarEventsMemberModel->findById($dc->id);
+
+        if (null === $registration || $registration->hasParticipated) {
+            return;
+        }
+
+        $denialReason = $this->participationConfirmationGuard->getDenialReason($this->calendarEvents->findById($registration->pid));
+
+        if (null === $denialReason) {
+            return;
+        }
+
+        $GLOBALS['TL_DCA'][self::TABLE]['fields']['hasParticipated']['eval']['disabled'] = true;
+        $GLOBALS['TL_DCA'][self::TABLE]['fields']['hasParticipated']['label'] = [
+            $GLOBALS['TL_LANG'][self::TABLE]['hasParticipated'][0] ?? 'hasParticipated',
+            $denialReason,
+        ];
+    }
+
+    /**
      * Generate the hrefs of the global operations "writeTourReport" and
      * "printInstructorInvoice" and remove the global operations the user is not
      * allowed to use.
@@ -290,7 +328,10 @@ class CalendarEventsMember
      *   list (see EventSubscriptionState::PARTICIPATION_CONFIRMATION_ALLOWED). Removing a confirmed participation
      *   stays possible. The server-side check is CalendarEventsMember::preventInvalidParticipationConfirmation().
      *
-     * Contao calls only one button callback per operation, so both checks have to live in this callback.
+     * - if the event has not started yet (from 00:00 of the start day, for rescheduled events the new start day, see
+     *   ParticipationConfirmationPeriod). This applies to admins as well. Removing a confirmed participation stays possible.
+     *
+     * Contao calls only one button callback per operation, so all checks have to live in this callback.
      *
      * If the registration is not accepted (e.g. waiting list), the user has to confirm the click first
      * (Stimulus controller "sacevt--backend--confirm-click").
@@ -312,6 +353,16 @@ class CalendarEventsMember
             $this->disableParticipationStateButton($operation, false, 'MSC.participationConfirmationNotAllowed');
 
             return;
+        }
+
+        if (!$row['hasParticipated']) {
+            $denialReason = $this->participationConfirmationGuard->getDenialReason($this->calendarEvents->findById($row['pid']));
+
+            if (null !== $denialReason) {
+                $this->disableParticipationStateButton($operation, false, $denialReason, true);
+
+                return;
+            }
         }
 
         if (EventSubscriptionState::SUBSCRIPTION_ACCEPTED !== ($row['stateOfSubscription'] ?? '')) {
@@ -356,8 +407,11 @@ class CalendarEventsMember
 
     /**
      * act=toggle&field=hasParticipated: Confirming the participation (0 → 1) is only
-     * allowed for accepted registrations and registrations on the waiting list.
-     * Removing it (1 → 0) is always allowed.
+     * allowed for accepted registrations and registrations on the waiting list and
+     * not before the start day of the event. Removing it (1 → 0) is always allowed.
+     *
+     * Admins do not get here (see checkPermission()), for them the save callback
+     * CalendarEventsMember::preventInvalidParticipationConfirmation() is the guard.
      */
     private function allowToggleParticipation(DataContainer $dc): bool
     {
@@ -376,6 +430,10 @@ class CalendarEventsMember
         $isConfirmationAllowed = $registration['hasParticipated'] || \in_array($registration['stateOfSubscription'] ?? '', EventSubscriptionState::PARTICIPATION_CONFIRMATION_ALLOWED, true);
 
         if (!$isConfirmationAllowed || !$this->canAdministerRegistrations($registration['pid'])) {
+            return false;
+        }
+
+        if (!$registration['hasParticipated'] && !$this->participationConfirmationGuard->isAllowed($this->calendarEvents->findById($registration['pid']))) {
             return false;
         }
 
@@ -407,10 +465,13 @@ class CalendarEventsMember
     /**
      * Greyed out icon without link that still shows the current state.
      */
-    private function disableParticipationStateButton(DataContainerOperation $operation, bool $hasParticipated, string $titleKey): void
+    private function disableParticipationStateButton(DataContainerOperation $operation, bool $hasParticipated, string $title, bool $isTranslated = false): void
     {
         $icon = $hasParticipated ? 'icons/fontawesome/square-check--disabled.svg' : 'icons/fontawesome/square-check_--disabled.svg';
-        $title = $this->translator->trans($titleKey, [], 'contao_default');
+
+        if (!$isTranslated) {
+            $title = $this->translator->trans($title, [], 'contao_default');
+        }
 
         $operation->setHtml(
             $this->image->getHtml(

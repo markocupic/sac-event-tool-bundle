@@ -44,6 +44,7 @@ use Markocupic\SacEventToolBundle\Controller\BackendModule\EventParticipantEmail
 use Markocupic\SacEventToolBundle\Csv\EventRegistrationListGeneratorCsv;
 use Markocupic\SacEventToolBundle\DocxTemplator\EventRegistrationListGeneratorDocx;
 use Markocupic\SacEventToolBundle\DocxTemplator\OutputType;
+use Markocupic\SacEventToolBundle\Feature\ParticipationConfirmation\ParticipationConfirmationGuard;
 use Markocupic\SacEventToolBundle\Model\CalendarEventsMemberModel;
 use Markocupic\SacEventToolBundle\NotificationType\SubscriptionStateChangeNotificationType;
 use Markocupic\SacEventToolBundle\Security\Voter\CalendarEventsVoter;
@@ -110,6 +111,7 @@ class CalendarEventsMember
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly EventRegistrationUtil $eventRegistrationUtil,
         private readonly NotificationCenter $notificationCenter,
+        private readonly ParticipationConfirmationGuard $participationConfirmationGuard,
         private readonly RequestStack $requestStack,
         private readonly RouterInterface $router,
         private readonly ScopeMatcher $scopeMatcher,
@@ -148,7 +150,10 @@ class CalendarEventsMember
 
     /**
      * Server-side guard (e.g. edit form or manipulated toggle URL):
-     * hasParticipated cannot be set for registrations that are neither accepted nor on the waiting list.
+     * hasParticipated cannot be set
+     * - for registrations that are neither accepted nor on the waiting list
+     * - before the start day of the event (see ParticipationConfirmationPeriod); a participation
+     *   that is already confirmed can be saved again.
      * Unsetting is always allowed.
      */
     #[AsCallback(table: 'tl_calendar_events_member', target: 'fields.hasParticipated.save', priority: 100)]
@@ -163,6 +168,18 @@ class CalendarEventsMember
 
         if (!\in_array($state, EventSubscriptionState::PARTICIPATION_CONFIRMATION_ALLOWED, true)) {
             throw new \RuntimeException($this->translator->trans('ERR.participationConfirmationNotAllowed', [], 'contao_default'));
+        }
+
+        // The record as it is stored: a participation that is already confirmed is not checked again
+        $registration = $dc->getCurrentRecord() ?? [];
+
+        if (!($registration['hasParticipated'] ?? false)) {
+            $event = ($registration['pid'] ?? null) ? $this->calendarEvents->findById($registration['pid']) : null;
+            $denialReason = $this->participationConfirmationGuard->getDenialReason($event);
+
+            if (null !== $denialReason) {
+                throw new \RuntimeException($denialReason);
+            }
         }
 
         return $value;
