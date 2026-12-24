@@ -37,9 +37,6 @@ class EventMemberExportFormFactory
         $form = $this->createForm(self::FORM_ID, $method);
         $form->setAction($request->getUri());
 
-        // Show the expected date format with an example
-        $example = date($this->getDateFormat());
-
         $form->addFormField(EventMemberExportFilter::FIELD_EVENT_TYPE, [
             'label' => ['Event-Typ auswählen', ''],
             'inputType' => 'select',
@@ -51,13 +48,14 @@ class EventMemberExportFormFactory
         ]);
 
         $form->addFormField(EventMemberExportFilter::FIELD_START_DATE, [
-            'label' => \sprintf('Startdatum (z.B. %s)', $example),
+            // Contao renders a native date picker for "rgxp date", which submits the date as Y-m-d
+            'label' => 'Startdatum',
             'inputType' => 'text',
             'eval' => ['rgxp' => 'date', 'mandatory' => true],
         ]);
 
         $form->addFormField(EventMemberExportFilter::FIELD_END_DATE, [
-            'label' => \sprintf('Enddatum (z.B. %s)', $example),
+            'label' => 'Enddatum',
             'inputType' => 'text',
             'eval' => ['rgxp' => 'date', 'mandatory' => true],
         ]);

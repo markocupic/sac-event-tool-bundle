@@ -1,7 +1,8 @@
 {% extends "@Contao/be_main" %}
 
 {% block main_content %}
-    <div class="tl_listing_container sac-pilatus-user-export">
+    {# The form starts a file download, which Turbo cannot handle #}
+    <div class="tl_listing_container sac-pilatus-user-export" data-turbo="false">
         <h3 class="sac-pilatus-user-export--headline">{{ headline }}</h3>
         <p class="tl_help">Mehrere Rollen oder Gruppen lassen sich mit gedrückter Ctrl-/Cmd-Taste auswählen. Ohne Auswahl werden alle Benutzer exportiert.</p>
         {{ form|raw }}

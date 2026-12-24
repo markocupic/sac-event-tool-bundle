@@ -51,10 +51,11 @@ class UserExportController extends AbstractBackendController
 
         $this->initializeContaoFramework();
 
-        $form = $this->userExportFormFactory->create($request, Request::METHOD_GET);
+        // POST: the form widgets of Contao only read their values from the POST data
+        $form = $this->userExportFormFactory->create($request, Request::METHOD_POST);
 
-        if ($request->query->has('submit') && $form->validate()) {
-            $exportRequest = UserExportRequest::fromArray($request->query->all());
+        if ($form->isSubmitted() && $form->validate()) {
+            $exportRequest = UserExportRequest::fromArray($request->request->all());
 
             if (null !== $exportRequest) {
                 return $this->userExporter->createResponse($exportRequest);
@@ -63,16 +64,12 @@ class UserExportController extends AbstractBackendController
 
         $headline = $this->translator->trans('MOD.'.self::BACKEND_MODULE_TYPE.'.0', [], 'contao_modules');
 
-        $response = $this->render('@MarkocupicSacEventTool/Backend/UserExport/user_export.html.twig', [
+        // The form starts a file download: Turbo is disabled in the template (data-turbo="false")
+        return $this->render('@MarkocupicSacEventTool/Backend/UserExport/user_export.html.twig', [
             'title' => $headline,
             'headline' => $headline,
             'form' => $form->generate(),
         ]);
-
-        // The form starts a file download
-        $response->headers->set('Turbo-Visit', 'false');
-
-        return $response;
     }
 
     private function checkPermission(): void

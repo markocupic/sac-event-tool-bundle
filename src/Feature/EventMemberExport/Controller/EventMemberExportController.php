@@ -51,11 +51,12 @@ class EventMemberExportController extends AbstractBackendController
 
         $this->initializeContaoFramework();
 
-        $form = $this->eventMemberExportFormFactory->create($request, Request::METHOD_GET);
+        // POST: the form widgets of Contao only read their values from the POST data
+        $form = $this->eventMemberExportFormFactory->create($request, Request::METHOD_POST);
         $error = '';
 
-        if ($request->query->has('submit') && $form->validate()) {
-            $filter = EventMemberExportFilter::fromArray($request->query->all(), $this->eventMemberExportFormFactory->getDateFormat());
+        if ($form->isSubmitted() && $form->validate()) {
+            $filter = EventMemberExportFilter::fromArray($request->request->all(), $this->eventMemberExportFormFactory->getDateFormat());
 
             if (null !== $filter) {
                 return $this->eventMemberExporter->createResponse($filter);
@@ -66,17 +67,13 @@ class EventMemberExportController extends AbstractBackendController
 
         $headline = $this->translator->trans('MOD.'.self::BACKEND_MODULE_TYPE.'.0', [], 'contao_modules');
 
-        $response = $this->render('@MarkocupicSacEventTool/Backend/EventMemberExport/event_member_export.html.twig', [
+        // The form starts a file download: Turbo is disabled in the template (data-turbo="false")
+        return $this->render('@MarkocupicSacEventTool/Backend/EventMemberExport/event_member_export.html.twig', [
             'title' => $headline,
             'headline' => $headline,
             'form' => $form->generate(),
             'error' => $error,
         ]);
-
-        // The form starts a file download
-        $response->headers->set('Turbo-Visit', 'false');
-
-        return $response;
     }
 
     private function checkPermission(): void

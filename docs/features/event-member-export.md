@@ -13,7 +13,7 @@ Die Anmeldungen (`tl_calendar_events_member`) aller Events eines Zeitraums lasse
 - Filter «Event-Typ»: alle Events, nur Touren oder nur Kurse.
 - Filter «Bergführer»: nur Events mit Bergführer/in.
 - Pro Anmeldung entsteht eine Zeile, sortiert nach Startdatum des Events und Nachname. Der Anmeldestatus spielt keine Rolle.
-- Die Daten werden im Datumsformat der Contao-Einstellungen erwartet (z.B. `24.12.2026`), ISO-Daten (`2026-12-24`) werden ebenfalls angenommen.
+- Die Datumsfelder sind Datumswähler des Browsers; sie senden ISO-Daten (`2026-12-24`). Daten im Datumsformat der Contao-Einstellungen (z.B. `24.12.2026`) werden ebenfalls angenommen.
 - Die Festnetznummer (`phone`) ist nicht Teil der Anmeldung. Sie wird über die SAC-Mitgliedernummer aus `tl_member` gelesen und fehlt bei Gästen.
 - Die Spalten stehen in `EventMemberExporter::COLUMNS`.
 
