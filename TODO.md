@@ -14,21 +14,21 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
   - `legacyBackToEventSettingsButton()`, `legacySendEmailButton()` und `renderGlobalOperation()` entfernen.
   - `backToEventSettingsButton()` und `sendEmailButton()` wieder direkt per
     `#[AsCallback(table: 'tl_calendar_events_member', target: 'list.global_operations.<name>.button')]` registrieren.
-- [ ] **contao-backend-column-toggle** – `src/EventListener/DataContainer/ColumnToggleListener.php`
+- [x] **contao-backend-column-toggle** – `src/EventListener/DataContainer/ColumnToggleListener.php`
   - In `getButtonCallback()` die Weiche `class_exists(DataContainerGlobalOperationsBuilder::class)` und den Legacy-Rückgabewert entfernen.
-- [ ] **contao-umfrage-jahresprogramm** – `UmfrageJahresprogramm.php`
+- [x] **contao-umfrage-jahresprogramm** – `UmfrageJahresprogramm.php`
   - Globale Operation `export` (`generateSendEmailButton()`) noch mit alter Signatur → auf `DataContainerOperation` umstellen (`$operation->setUrl(…)`).
 - [x] Operationen der Datensätze im sac-event-tool-bundle (`CalendarEvents`, `CalendarEventsMember`, `Calendar`, `CalendarContainer`, `CalendarEventsInstructorInvoice`, `ParticipantEventHistoryOperationListener`) – bereits auf `DataContainerOperation`.
 - [x] **rotate_image** – `RotateImageListener` – bereits auf `DataContainerOperation`.
 
 ### contao-custom-global-operation
 
-- [ ] Deaktivierte Operationen unterstützen: `$operation->disable()` rendert in Contao 5.7+ kein `<a>`, sondern ein `<li>` mit ausgegrautem Icon.
+- [x] Deaktivierte Operationen unterstützen: `$operation->disable()` rendert in Contao 5.7+ kein `<a>`, sondern ein `<li>` mit ausgegrautem Icon.
   - `data-customglobop` zusätzlich über `listAttributes` ans `<li>` hängen (`LoadDataContainerListener`).
   - Im `ParseBackendTemplateListener` das ganze `<li>` verschieben statt nur den Link.
   - Für deaktivierte Icons jeweils eine `…--disabled.svg` bereitstellen (wie `square-check--disabled.svg`).
-- [ ] Contao-5.3-Teile entfernen: SCSS-Regel für das Icon als `background-image` (Contao 5.3) streichen, nur noch die `<img>`-Variante behalten.
-- [ ] `composer.json`: `contao/core-bundle` auf `^5.7 || ^6.0` setzen.
+- [x] Contao-5.3-Teile entfernen: SCSS-Regel für das Icon als `background-image` (Contao 5.3) streichen, nur noch die `<img>`-Variante behalten.
+- [x] `composer.json`: `contao/core-bundle` auf `^5.7 || ^6.0` setzen.
 
 ### Weitere Kompatibilitätsweichen für Contao 5.3 entfernen
 
@@ -41,7 +41,8 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
 - [x] `DataContainer\CalendarContainer::filterRecordsContao53()` (`config.onload`) entfernen – ab Contao 5.7 filtert der Core-`UserRootListener` die Liste über `userRoot` im DCA.
 - [ ] Alle Bundles nach weiteren Weichen durchsuchen: `class_exists`, `method_exists`, `interface_exists`, `version_compare`, `ContaoCoreBundle::getVersion`, `InstalledVersions`.
   - [x] sac-event-tool-bundle: durchsucht. Übrig ist nur `class_exists(BuildSearchHitOperationsEvent::class)` im `BackendEventSearchOperationsListener` (optionales Bundle, keine Versionsweiche). Entfernt: Chosen/MooTools-Zweig im Stimulus-Controller `member-autocomplete`.
-  - [ ] Übrige Bundles (contao-custom-global-operation, contao-backend-column-toggle, contao-umfrage-jahresprogramm, Theme).
+  - [x] contao-custom-global-operation, contao-backend-column-toggle, contao-umfrage-jahresprogramm: erledigt, jeweils im Branch `contao57` (noch nicht gemergt und nicht getaggt).
+  - [ ] contao-theme-sac-pilatus.
 - [x] `composer.json`: Symfony-Komponenten auf `^7.4 || ^8.0` setzen. CI-Matrix und `UPGRADE.md` anpassen.
 - [x] **sac-event-tool-bundle** – `src/EventListener/Contao/ParseBackendTemplateListener.php`: Block «Show a pop-up window if the participant is not confirmed …» (Suchmuster auf den Toggle-Link von Contao 5.3) entfernen. Ab Contao 5.7 kommt die Rückfrage aus `AccessDecision\CalendarEventsMember::toggleParticipationStateButton()` (Stimulus-Controller `sacevt--backend--confirm-click`); dort die Prüfung `instanceof HtmlAttributes` streichen.
 - [x] **sac-event-tool-bundle** – Weichen zwischen MultiColumnWizard (Contao 5.3) und `rowWizard` (Contao 5.7) zurückbauen:
