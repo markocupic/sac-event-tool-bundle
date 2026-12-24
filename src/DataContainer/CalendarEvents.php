@@ -940,22 +940,6 @@ class CalendarEvents
         return $options;
     }
 
-    /**
-     * Multi Column Wizard columnsCallback for tl_calendar_events.eventDates.
-     */
-    public function listFixedDates(): array
-    {
-        return [
-            'new_repeat' => [
-                'label' => null,
-                'exclude' => true,
-                'inputType' => 'text',
-                'default' => time(),
-                'eval' => ['rgxp' => 'date', 'datepicker' => true, 'doNotCopy' => false, 'style' => 'width:100px', 'tl_class' => 'hidelabel wizard'],
-            ],
-        ];
-    }
-
     #[AsCallback(table: 'tl_calendar_events', target: 'list.sorting.child_record', priority: 100)]
     public function childRecordCallback(array $arrRow): string
     {

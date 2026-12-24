@@ -63,7 +63,7 @@ jobs:
                         contao: 5.7.*
                     -   php: 8.5
                         contao: 5.7.*
-                    # Contao 6.0 cannot be installed yet: codefog/contao-haste, menatwork/contao-multicolumnwizard-bundle,
+                    # Contao 6.0 cannot be installed yet: codefog/contao-haste,
                     # terminal42/notification_center and terminal42/contao-mp_forms do not support it so far.
         steps:
             -   name: Setup PHP

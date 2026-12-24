@@ -64,7 +64,6 @@ vorausgesetzt».
 > Contao 6 bisher nicht:
 >
 > - `codefog/contao-haste`
-> - `menatwork/contao-multicolumnwizard-bundle`
 > - `terminal42/notification_center`
 > - `terminal42/contao-mp_forms`
 >

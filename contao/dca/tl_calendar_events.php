@@ -17,7 +17,6 @@ use Contao\BackendUser;
 use Contao\CoreBundle\DataContainer\PaletteManipulator;
 use Contao\DataContainer;
 use Contao\Date;
-use Contao\RowWizard;
 use Contao\System;
 use Dma\DmaSimpleGrid\DataContainer\DcaUtil;
 use Markocupic\SacEventToolBundle\Config\AvalancheLevel;
@@ -337,28 +336,36 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['mainInstructor'] = [
 	'relation'   => ['type' => 'hasOne', 'load' => 'eager'],
 ];
 
+// The row wizard returns null for an empty column (e.g. a select menu without selection).
+// The readers of these fields expect an empty string.
+$nullToEmptyString = static fn (mixed $value): mixed => $value ?? '';
+
 // Add a new field instructor
+// The row wizard does not check "mandatory" itself and submits no row if it is empty.
+// With at least one row ("min") the mandatory columns of that row are validated.
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['instructor'] = [
 	'exclude'   => true,
 	'search'    => true,
-	'inputType' => 'multiColumnWizard',
+	'inputType' => 'rowWizard',
 	// Save instructors in a child table tl_calendar_events_instructors
-	'eval'      => [
-		'columnFields' => [
-			'instructorId' => [
-				'label'            => &$GLOBALS['TL_LANG']['tl_calendar_events']['instructorId'],
-				'exclude'          => true,
-				'inputType'        => 'select',
-				'default'          => BackendUser::getInstance()->id,
-				'filter'           => true,
-				'relation'         => ['type' => 'hasOne', 'load' => 'eager'],
-				'options_callback' => [System::getContainer()->get(CalendarEvents::class), 'listInstructors'],
-				'eval'             => ['chosen' => true, 'includeBlankOption' => true, 'mandatory' => true, 'multiple' => false, 'style' => 'width:350px', 'tl_class' => 'hidelabel'],
-			],
+	'fields'    => [
+		'instructorId' => [
+			'label'            => &$GLOBALS['TL_LANG']['tl_calendar_events']['instructorId'],
+			'exclude'          => true,
+			'inputType'        => 'select',
+			'default'          => BackendUser::getInstance()->id,
+			'filter'           => true,
+			'relation'         => ['type' => 'hasOne', 'load' => 'eager'],
+			'options_callback' => [System::getContainer()->get(CalendarEvents::class), 'listInstructors'],
+			'eval'             => ['chosen' => true, 'includeBlankOption' => true, 'mandatory' => true, 'multiple' => false, 'style' => 'width:350px', 'tl_class' => 'hidelabel'],
+			'save_callback'    => [$nullToEmptyString],
 		],
-		'helpWizard'   => false,
-		'mandatory'    => true,
-		'tl_class'     => 'm12 clr',
+	],
+	'eval'      => [
+		'helpWizard' => false,
+		'mandatory'  => true,
+		'min'        => 1,
+		'tl_class'   => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
@@ -537,14 +544,22 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['ibanBeneficiary'] = [
 ];
 
 // Add a new field eventDates
+// The date picker is added by Feature\RowWizardDatePicker (columns with the rgxp "date", "time" or "datim").
+// Empty and invalid dates are rejected by CalendarEvents::validateEventDates().
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['eventDates'] = [
 	'exclude'   => true,
-	'inputType' => 'multiColumnWizard',
+	'inputType' => 'rowWizard',
+	'fields'    => [
+		'new_repeat' => [
+			'label'     => null,
+			'inputType' => 'text',
+			'eval'      => ['rgxp' => 'date', 'style' => 'width:100px'],
+		],
+	],
 	'eval'      => [
-		'buttons'         => ['up' => false, 'down' => false],
-		'columnsCallback' => [CalendarEvents::class, 'listFixedDates'],
-		'mandatory'       => true,
-		'tl_class'        => 'm12 clr',
+		'mandatory' => true,
+		'min'       => 1,
+		'tl_class'  => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
@@ -714,35 +729,35 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourType'] = [
 // Add a new field tourTechDifficulty
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourTechDifficulty'] = [
 	'exclude'   => true,
-	'inputType' => 'multiColumnWizard',
-	'eval'      => [
-		'columnFields' => [
-			'tourTechDifficultyMin' => [
-				'label'            => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourTechDifficultyMin'],
-				'exclude'          => true,
-				'inputType'        => 'select',
-				'reference'        => &$GLOBALS['TL_LANG']['tl_calendar_events'],
-				'options_callback' => [CalendarEvents::class, 'getTourDifficulties'],
-				'relation'         => [
-					'type' => 'hasMany',
-					'load' => 'eager',
-				],
-				'foreignKey'       => 'tl_tour_difficulty.shortcut',
-				'eval'             => ['includeBlankOption' => true, 'mandatory' => true, 'tl_class' => 'hidelabel'],
-			],
-			'tourTechDifficultyMax' => [
-				'label'            => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourTechDifficultyMax'],
-				'exclude'          => true,
-				'inputType'        => 'select',
-				'reference'        => &$GLOBALS['TL_LANG']['tl_calendar_events'],
-				'options_callback' => [CalendarEvents::class, 'getTourDifficulties'],
-				'relation'         => ['type' => 'hasMany', 'load' => 'eager'],
-				'foreignKey'       => 'tl_tour_difficulty.shortcut',
-				'eval'             => ['includeBlankOption' => true, 'mandatory' => false, 'tl_class' => 'hidelabel'],
-			],
+	'inputType' => 'rowWizard',
+	'fields'    => [
+		'tourTechDifficultyMin' => [
+			'label'            => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourTechDifficultyMin'],
+			'exclude'          => true,
+			'inputType'        => 'select',
+			'reference'        => &$GLOBALS['TL_LANG']['tl_calendar_events'],
+			'options_callback' => [CalendarEvents::class, 'getTourDifficulties'],
+			'relation'         => ['type' => 'hasMany', 'load' => 'eager'],
+			'foreignKey'       => 'tl_tour_difficulty.shortcut',
+			'eval'             => ['includeBlankOption' => true, 'mandatory' => true, 'tl_class' => 'hidelabel'],
+			'save_callback'    => [$nullToEmptyString],
 		],
-		'mandatory'    => true,
-		'tl_class'     => 'm12 clr',
+		'tourTechDifficultyMax' => [
+			'label'            => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourTechDifficultyMax'],
+			'exclude'          => true,
+			'inputType'        => 'select',
+			'reference'        => &$GLOBALS['TL_LANG']['tl_calendar_events'],
+			'options_callback' => [CalendarEvents::class, 'getTourDifficulties'],
+			'relation'         => ['type' => 'hasMany', 'load' => 'eager'],
+			'foreignKey'       => 'tl_tour_difficulty.shortcut',
+			'eval'             => ['includeBlankOption' => true, 'mandatory' => false, 'tl_class' => 'hidelabel'],
+			'save_callback'    => [$nullToEmptyString],
+		],
+	],
+	'eval'      => [
+		'mandatory' => true,
+		'min'       => 1,
+		'tl_class'  => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
@@ -750,84 +765,41 @@ $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourTechDifficulty'] = [
 // Add a new field tourProfile
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourProfile'] = [
 	'exclude'   => true,
-	'inputType' => 'multiColumnWizard',
-	'eval'      => [
-		'columnFields' => [
-			'tourProfileAscentMeters'  => [
-				'label'     => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileAscentMeters'],
-				'inputType' => 'text',
-				'reference' => &$GLOBALS['TL_LANG']['tl_calendar_events'],
-				'eval'      => ['datepicker' => false, 'mandatory' => false, 'rgxp' => 'natural', 'tl_class' => 'hidelabel'],
-			],
-			'tourProfileAscentTime'    => [
-				'label'     => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileAscentTime'],
-				'inputType' => 'text',
-				'eval'      => ['datepicker' => false, 'mandatory' => false, 'rgxp' => 'digit', 'tl_class' => 'hidelabel'],
-			],
-			'tourProfileDescentMeters' => [
-				'label'     => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileDescentMeters'],
-				'inputType' => 'text',
-				'reference' => &$GLOBALS['TL_LANG']['tl_calendar_events'],
-				'eval'      => ['datepicker' => false, 'mandatory' => false, 'rgxp' => 'natural', 'tl_class' => 'hidelabel'],
-			],
-			'tourProfileDescentTime'   => [
-				'label'     => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileDescentTime'],
-				'inputType' => 'text',
-				'eval'      => ['datepicker' => false, 'mandatory' => false, 'rgxp' => 'digit', 'tl_class' => 'hidelabel'],
-			],
+	'inputType' => 'rowWizard',
+	'fields'    => [
+		'tourProfileAscentMeters'  => [
+			'label'         => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileAscentMeters'],
+			'inputType'     => 'text',
+			'reference'     => &$GLOBALS['TL_LANG']['tl_calendar_events'],
+			'eval'          => ['mandatory' => false, 'rgxp' => 'natural', 'tl_class' => 'hidelabel'],
+			'save_callback' => [$nullToEmptyString],
 		],
-		'mandatory'    => false,
-		'tl_class'     => 'm12 clr',
+		'tourProfileAscentTime'    => [
+			'label'         => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileAscentTime'],
+			'inputType'     => 'text',
+			'eval'          => ['mandatory' => false, 'rgxp' => 'digit', 'tl_class' => 'hidelabel'],
+			'save_callback' => [$nullToEmptyString],
+		],
+		'tourProfileDescentMeters' => [
+			'label'         => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileDescentMeters'],
+			'inputType'     => 'text',
+			'reference'     => &$GLOBALS['TL_LANG']['tl_calendar_events'],
+			'eval'          => ['mandatory' => false, 'rgxp' => 'natural', 'tl_class' => 'hidelabel'],
+			'save_callback' => [$nullToEmptyString],
+		],
+		'tourProfileDescentTime'   => [
+			'label'         => &$GLOBALS['TL_LANG']['tl_calendar_events']['tourProfileDescentTime'],
+			'inputType'     => 'text',
+			'eval'          => ['mandatory' => false, 'rgxp' => 'digit', 'tl_class' => 'hidelabel'],
+			'save_callback' => [$nullToEmptyString],
+		],
+	],
+	'eval'      => [
+		'mandatory' => false,
+		'tl_class'  => 'm12 clr',
 	],
 	'sql'       => 'blob NULL',
 ];
-
-// Contao 5.7+: use the row wizard of the Contao core instead of the MultiColumnWizard.
-// The stored data (one row per entry, the column names as keys) stays the same.
-if (class_exists(RowWizard::class)) {
-	// The date picker is added by Feature\RowWizardDatePicker (columns with the rgxp "date", "time" or "datim").
-	// Empty and invalid dates are rejected by CalendarEvents::validateEventDates().
-	$GLOBALS['TL_DCA']['tl_calendar_events']['fields']['eventDates'] = [
-		'exclude'   => true,
-		'inputType' => 'rowWizard',
-		'fields'    => [
-			'new_repeat' => [
-				'label'     => null,
-				'inputType' => 'text',
-				'eval'      => ['rgxp' => 'date', 'style' => 'width:100px'],
-			],
-		],
-		'eval'      => [
-			'min'       => 1,
-			'mandatory' => true,
-			'tl_class'  => 'm12 clr',
-		],
-		'sql'       => 'blob NULL',
-	];
-
-	foreach (['instructor', 'tourTechDifficulty', 'tourProfile'] as $fieldName) {
-		$field = $GLOBALS['TL_DCA']['tl_calendar_events']['fields'][$fieldName];
-
-		$field['inputType'] = 'rowWizard';
-		$field['fields'] = $field['eval']['columnFields'];
-		$field['eval']['tl_class'] = 'm12 clr';
-		unset($field['eval']['columnFields']);
-
-		// The row wizard returns null for an empty column (e.g. a select menu without selection),
-		// the MultiColumnWizard stored an empty string. Keep the stored data the same.
-		foreach (array_keys($field['fields']) as $columnName) {
-			$field['fields'][$columnName]['save_callback'][] = static fn(mixed $value): mixed => $value ?? '';
-		}
-
-		// The row wizard does not check "mandatory" itself and submits no row if it is empty.
-		// With at least one row the mandatory columns of that row are validated.
-		if ($field['eval']['mandatory'] ?? false) {
-			$field['eval']['min'] = 1;
-		}
-
-		$GLOBALS['TL_DCA']['tl_calendar_events']['fields'][$fieldName] = $field;
-	}
-}
 
 // Add a new field tourDetailText
 $GLOBALS['TL_DCA']['tl_calendar_events']['fields']['tourDetailText'] = [
