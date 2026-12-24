@@ -16,7 +16,8 @@ Zusammen mit dem [Mitglieder-Sync](member-database-sync.md) ergibt sich die Kett
 - **Mitglied gefunden** (`tl_member.sacMemberId` gleich): Folgende Felder werden übernommen: `firstname`, `lastname`, `name` («Nachname Vorname»), `sectionId`, `dateOfBirth`, `email`, `street`, `postal`, `city`, `country`, `gender`, `phone`, `mobile`.
   - Hat das Mitglied keine E-Mail-Adresse, bekommt der User den Platzhalter `invalid_<username>_<sacMemberId>@noemail.ch`.
   - Geschrieben werden nur die Felder, die sich tatsächlich unterscheiden (`getChangedFields()`). Ist alles gleich, gibt es kein UPDATE und keinen Log-Eintrag.
-- **Kein Mitglied gefunden** (ausgetreten): `tl_user.sacMemberId` wird auf `NULL` gesetzt. Der User selbst wird nicht deaktiviert oder gelöscht.
+- **Mitglied deaktiviert** (ausgetreten, Datensatz noch vorhanden): Der Mitglieder-Sync hat die Sektion in `tl_member` bereits geleert, die leere Sektion wird wie jedes andere Feld übernommen.
+- **Kein Mitglied gefunden** (ausgetreten): `tl_user.sacMemberId` wird auf `NULL` gesetzt und die Sektion (`tl_user.sectionId`) entfernt. Der User selbst wird nicht deaktiviert oder gelöscht.
 - Alles läuft in **einer** Transaktion. Bei einem Fehler wird zurückgerollt, der Fehler steht im Protokoll (`with_error`, `exception`).
 - Jede Änderung und die Zusammenfassung landen im Contao-Log (`Config\Log::MEMBER_WITH_USER_SYNC_SUCCESS`).
 

@@ -33,6 +33,11 @@ class MemberToUserSync
     // Copied 1:1 from tl_member to tl_user
     private const array FIELDS = ['firstname', 'lastname', 'sectionId', 'dateOfBirth', 'email', 'street', 'postal', 'city', 'country', 'gender', 'phone', 'mobile'];
 
+    /**
+     * The value of tl_user.sectionId of a person who is no member of a section (serialized empty array).
+     */
+    private const string EMPTY_SECTION_ID = 'a:0:{}';
+
     private const array EMPTY_SYNC_LOG = [
         'log' => [],
         'processed' => 0,
@@ -165,19 +170,23 @@ class MemberToUserSync
     }
 
     /**
-     * The member no longer exists in tl_member (no longer a club member).
+     * The member no longer exists in tl_member (no longer a club member): the user
+     * loses the SAC member id and the section.
+     *
+     * A member that still exists, but has been disabled by the member database sync has
+     * no section anymore. In this case the empty section is copied like every other field.
      *
      * @param array<string, mixed> $row
      */
     private function disableUser(array $row): void
     {
         // NULL = no SAC member id (unique index, see SacMemberIdNullableMigration)
-        $this->connection->update('tl_user', ['sacMemberId' => null, 'tstamp' => time()], ['id' => (int) $row['id']]);
+        $this->connection->update('tl_user', ['sacMemberId' => null, 'sectionId' => self::EMPTY_SECTION_ID, 'tstamp' => time()], ['id' => (int) $row['id']]);
 
         ++$this->syncLog['disabled'];
 
         $message = \sprintf(
-            'Updated "%s". Set tl_user.sacMemberId to NULL after syncing tl_member with tl_user. "%s" no longer seems to be a club member.',
+            'Updated "%s". Set tl_user.sacMemberId to NULL and removed the section (tl_user.sectionId) after syncing tl_member with tl_user. "%s" no longer seems to be a club member.',
             $row['name'],
             $row['name'],
         );

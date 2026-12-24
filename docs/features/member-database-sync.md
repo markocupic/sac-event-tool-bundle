@@ -16,6 +16,7 @@ Die Mitgliederdaten der Sektion (und ihrer OGs) werden aus der Mitgliederdatenba
 5. **Schreiben in `tl_member` (`ContaoMemberWriter`), alles in einer Transaktion:**
    - neue Mitglieder einfügen, bestehende aktualisieren
    - Mitglieder, die nicht mehr in der CSV stehen, deaktivieren. **Sicherung:** Würden mehr als 7 % aller Mitglieder deaktiviert, bricht der Sync ab (Schutz vor einem kaputten oder unvollständigen Export).
+   - Wer nicht mehr in der CSV steht, verliert auch die Sektion (`tl_member.sectionId` wird geleert). Das gilt ebenso für Mitglieder, die schon früher oder von Hand deaktiviert wurden und noch eine Sektion eingetragen haben. Der Sync Mitglied → Backend-User übernimmt die leere Sektion nach `tl_user`. Tritt jemand wieder ein, schreibt der Sync die Sektion neu.
    - für bis zu 20 Mitglieder ohne Passwort ein zufälliges Passwort setzen
 6. Bei einem Fehler wird die Transaktion zurückgerollt. Die temporäre Tabelle wird in jedem Fall gelöscht.
 7. **Protokoll (`SyncLogger`):** Anzahl verarbeitete, neue, aktualisierte und deaktivierte Mitglieder, Dauer, Fehler. `run()` wirft selbst keine Exception, Fehler stehen im `SyncLogger`.

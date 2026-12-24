@@ -166,6 +166,158 @@ class ContaoMemberWriterTest extends TestCase
         $this->assertStringContainsString('First10 Last10', $logger->getDisabledMessages()[0]);
     }
 
+    public function testDisableNonMembersRemovesTheSection(): void
+    {
+        $updates = [];
+
+        $connection = $this->createMock(Connection::class);
+        $connection
+            ->method('fetchOne')
+            ->willReturn(100)
+        ;
+
+        $connection
+            ->method('fetchFirstColumn')
+            ->willReturn([10])
+        ;
+
+        $connection
+            ->method('update')
+            ->willReturnCallback(
+                static function (string $table, array $data, array $criteria) use (&$updates): int {
+                    $updates[] = [$table, $data, $criteria];
+
+                    return 1;
+                },
+            )
+        ;
+
+        $connection
+            ->method('fetchAssociative')
+            ->willReturn(['firstname' => 'Hans', 'lastname' => 'Muster', 'sacMemberId' => 123456])
+        ;
+
+        $this->writer($connection)->disableNonMembers(new SyncLogger());
+
+        $this->assertCount(1, $updates);
+        $this->assertSame('tl_member', $updates[0][0]);
+        $this->assertSame(['id' => 10], $updates[0][2]);
+        $this->assertSame(1, $updates[0][1]['disable']);
+        $this->assertSame(0, $updates[0][1]['isSacMember']);
+        $this->assertSame(0, $updates[0][1]['login']);
+        $this->assertSame('a:0:{}', $updates[0][1]['sectionId']);
+        $this->assertSame([], unserialize($updates[0][1]['sectionId']));
+    }
+
+    public function testDisableNonMembersRemovesTheSectionOfMembersDisabledEarlier(): void
+    {
+        $statements = [];
+
+        $connection = $this->createMock(Connection::class);
+        $connection
+            ->method('fetchOne')
+            ->willReturn(100)
+        ;
+
+        // Nobody to disable in this run
+        $connection
+            ->method('fetchFirstColumn')
+            ->willReturn([])
+        ;
+
+        $connection
+            ->expects($this->never())
+            ->method('update')
+        ;
+
+        $connection
+            ->expects($this->once())
+            ->method('executeStatement')
+            ->willReturnCallback(
+                static function (string $sql, array $params) use (&$statements): int {
+                    $statements[] = [$sql, $params];
+
+                    return 42;
+                },
+            )
+        ;
+
+        $logger = new SyncLogger();
+
+        $this->writer($connection)->disableNonMembers($logger);
+
+        [$sql, $params] = $statements[0];
+
+        $this->assertStringStartsWith('UPDATE tl_member AS m SET m.sectionId = ?', $sql);
+        $this->assertStringContainsString('NOT EXISTS (SELECT 1 FROM', $sql, 'Only members that are not part of the CSV dump');
+        $this->assertStringContainsString('m.sectionId IS NOT NULL AND m.sectionId NOT IN (?, ?)', $sql, 'Only members that still have a section');
+        $this->assertStringNotContainsString('disable', $sql, 'Independent of the disable flag');
+        $this->assertSame('a:0:{}', $params[0]);
+        $this->assertSame(['', 'a:0:{}'], [$params[2], $params[3]]);
+
+        $this->assertCount(0, $logger->getDisabledMessages(), 'The members are not logged one by one');
+        $this->assertCount(1, $logger->getMessages());
+        $this->assertStringContainsString('from 42 former SAC member(s)', $logger->getMessages()[0]);
+    }
+
+    public function testDisableNonMembersDoesNotLogIfNoSectionHasBeenRemoved(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection
+            ->method('fetchOne')
+            ->willReturn(100)
+        ;
+
+        $connection
+            ->method('fetchFirstColumn')
+            ->willReturn([])
+        ;
+
+        $connection
+            ->expects($this->once())
+            ->method('executeStatement')
+            ->willReturn(0)
+        ;
+
+        $logger = new SyncLogger();
+
+        $this->writer($connection)->disableNonMembers($logger);
+
+        $this->assertCount(0, $logger->getMessages());
+    }
+
+    public function testDisableNonMembersDoesNotRemoveSectionsWhenThresholdExceeded(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection
+            ->method('fetchOne')
+            ->willReturn(100)
+        ;
+
+        $connection
+            ->method('fetchFirstColumn')
+            ->willReturn(range(1, 8)) // 8 % > 7 %
+        ;
+
+        // A broken import must not remove the sections
+        $connection
+            ->expects($this->never())
+            ->method('executeStatement')
+        ;
+
+        $connection
+            ->expects($this->never())
+            ->method('update')
+        ;
+
+        try {
+            $this->writer($connection)->disableNonMembers(new SyncLogger());
+            $this->fail('The sync has not been aborted.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('Aborting sync process', $e->getMessage());
+        }
+    }
+
     public function testDisableNonMembersReturnsEarlyWhenNoMembers(): void
     {
         $connection = $this->createMock(Connection::class);

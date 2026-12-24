@@ -27,6 +27,11 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
  */
 final class ContaoMemberWriter
 {
+    /**
+     * The value of tl_member.sectionId of a person who is no member of a section (serialized empty array).
+     */
+    public const string EMPTY_SECTION_ID = 'a:0:{}';
+
     private const int DISABLE_THRESHOLD_PERCENT = 7;
 
     public function __construct(
@@ -58,7 +63,12 @@ final class ContaoMemberWriter
     }
 
     /**
-     * Disables all accounts in tl_member that are not present in the temporary table.
+     * Disables all accounts in tl_member that are not present in the temporary table
+     * and removes their section (tl_member.sectionId): who is no longer a member of the
+     * club is no longer a member of one of its sections.
+     *
+     * The section is removed from the accounts that have been disabled earlier as well
+     * (see clearSectionOfFormerMembers()).
      *
      * As a safeguard against a broken/incomplete import, the sync is aborted when more
      * than self::DISABLE_THRESHOLD_PERCENT of all members would be disabled.
@@ -91,6 +101,7 @@ final class ContaoMemberWriter
                 'disable' => 1,
                 'isSacMember' => 0,
                 'login' => 0,
+                'sectionId' => self::EMPTY_SECTION_ID,
                 'tstamp' => time(),
             ];
 
@@ -108,6 +119,34 @@ final class ContaoMemberWriter
                     $syncLogger->addDisabledMessage($log);
                 }
             }
+        }
+
+        $this->clearSectionOfFormerMembers($syncLogger);
+    }
+
+    /**
+     * Removes the section from all accounts that are not present in the temporary table
+     * and still have one, e.g. accounts that have been disabled by an earlier sync or by hand.
+     *
+     * Only called after the disable threshold has been checked, so a broken import does
+     * not remove the sections. The accounts are not logged one by one: the first run
+     * can concern all former members.
+     */
+    private function clearSectionOfFormerMembers(SyncLogger $syncLogger): void
+    {
+        $sql = \sprintf(
+            'UPDATE tl_member AS m SET m.sectionId = ?, m.tstamp = ? WHERE m.sectionId IS NOT NULL AND m.sectionId NOT IN (?, ?) AND NOT EXISTS (SELECT 1 FROM %s AS t WHERE t.sacMemberId = m.sacMemberId)',
+            TempMemberTableManager::TABLE_NAME,
+        );
+
+        $count = (int) $this->connection->executeStatement(
+            $sql,
+            [self::EMPTY_SECTION_ID, time(), '', self::EMPTY_SECTION_ID],
+            [Types::STRING, Types::INTEGER, Types::STRING, Types::STRING],
+        );
+
+        if ($count > 0) {
+            $syncLogger->addMessage(\sprintf('Removed the section (tl_member.sectionId) from %d former SAC member(s) that are not part of the CSV dump from SAC Zentralverband Bern.', $count));
         }
     }
 

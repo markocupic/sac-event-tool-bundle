@@ -55,6 +55,20 @@ final class MemberToUserSyncTest extends TestCase
         $this->assertSame(['email' => 'invalid_amuster_123456@noemail.ch'], $this->createSync([])->getChangedFields($row));
     }
 
+    public function testTheRemovedSectionOfADisabledMemberIsCopiedToTheUser(): void
+    {
+        // The member database sync has disabled the member and removed its section
+        $sync = $this->createSync([
+            $this->row(['id' => '4', 'member_sectionId' => 'a:0:{}']),
+        ]);
+
+        $sync->run();
+
+        $this->assertSame([['tl_user', ['sectionId' => 'a:0:{}'], ['id' => 4]]], $this->updates);
+        $this->assertSame(1, $sync->getSyncLog()['updates']);
+        $this->assertSame(0, $sync->getSyncLog()['disabled']);
+    }
+
     public function testRunUpdatesOnlyChangedUsersAndDisablesFormerMembers(): void
     {
         $sync = $this->createSync([
@@ -76,6 +90,7 @@ final class MemberToUserSyncTest extends TestCase
 
         $this->assertSame(['tl_user', ['city' => 'Kriens'], ['id' => 2]], $this->updates[0]);
         $this->assertNull($this->updates[1][1]['sacMemberId']);
+        $this->assertSame('a:0:{}', $this->updates[1][1]['sectionId'], 'A former member is no longer member of a section');
         $this->assertSame(['id' => 3], $this->updates[1][2]);
         $this->assertCount(2, $log['log']);
     }
