@@ -55,7 +55,7 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
 ### Symfony 7.4 / Twig 3.21
 
 - [x] `Messenger\Message\LowPriorityMessageInterface` samt Routing nach `contao_prio_low` durch `#[AsMessage(transport: 'contao_prio_low')]` an den Message-Klassen ersetzen. `UPGRADE.md` anpassen.
-- [ ] Voter: `Vote $vote` als feste Signatur in `voteOnAttribute()`/`vote()`, Behandlung von `null` entfernen.
+- [x] Voter: Signatur von `voteOnAttribute()`/`vote()` geprüft. Alle Voter haben `Vote|null $vote = null` – so verlangt es Symfony 7.4 und 8 (das Argument bleibt nullable). Eine Sonderbehandlung von `null` oder `func_get_arg()` gibt es nirgends, es ist nichts zu ändern.
 - [x] Twig-Extensions auf die Attribute `#[AsTwigFilter]`/`#[AsTwigFunction]` umstellen (statt `AbstractExtension`).
 
 ### Neue Möglichkeiten ab Contao 5.7
