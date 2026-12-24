@@ -63,7 +63,8 @@ class UserExportFormFactory
         ]);
 
         $form->addFormField(UserExportRequest::FIELD_KEEP_ROLES_IN_ONE_LINE, [
-            'label' => ['', 'Rollen einzeilig darstellen'],
+            // Contao labels a single checkbox with the first element
+            'label' => ['Rollen und Gruppen einzeilig darstellen', 'Alle Rollen bzw. Gruppen einer Person stehen in einer Zeile statt in je einer eigenen.'],
             'inputType' => 'checkbox',
         ]);
 
