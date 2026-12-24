@@ -24,7 +24,6 @@ use Knp\Menu\MenuFactory;
 use Knp\Menu\Renderer\ListRenderer;
 use Markocupic\SacEventToolBundle\Config\EventSubscriptionState;
 use Markocupic\SacEventToolBundle\Event\GenerateEventDashboardEvent;
-use Markocupic\SacEventToolBundle\Model\CalendarEventsMemberModel;
 use Markocupic\SacEventToolBundle\Util\CalendarEventsUtil;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -49,7 +48,6 @@ readonly class ParseBackendTemplateListener
     {
         $inputAdapter = $this->framework->getAdapter(Input::class);
         $calendarEventsModelAdapter = $this->framework->getAdapter(CalendarEventsModel::class);
-        $calendarEventsMemberModelAdapter = $this->framework->getAdapter(CalendarEventsMemberModel::class);
         $controllerAdapter = $this->framework->getAdapter(Controller::class);
 
         $do = $inputAdapter->get('do');
@@ -97,38 +95,6 @@ readonly class ParseBackendTemplateListener
 
                 // Add legend to the listing table
                 $buffer = preg_replace('/<table class=\"tl_listing(.*)<\/table>/sU', '${0}'.$html, $buffer);
-            }
-
-            // Show a pop-up window if the participant is not confirmed and the instructor tries to change the participation status.
-            // Contao 5.3 only: the pattern does not match the markup of Contao 5.7+, there the confirmation is added in
-            // AccessDecision\CalendarEventsMember::toggleParticipationStateButton() (Stimulus controller "sacevt--backend--confirm-click").
-            if (preg_match_all('/<a href=\"\/contao\?do=calendar\&amp;id=(\\d+)&amp;table=tl_calendar_events_member&amp;act=toggle&amp;field=hasParticipated(.*)\"(.*)onclick="(.*)">(.*)<\/a>/sU', $buffer, $matches)) {
-                foreach (array_keys($matches[0]) as $k) {
-                    $regId = $matches[1][$k];
-
-                    $registration = $calendarEventsMemberModelAdapter->findById($regId);
-
-                    if (null === $registration) {
-                        continue;
-                    }
-
-                    $allowedSubscriptionStates = [EventSubscriptionState::SUBSCRIPTION_ACCEPTED];
-
-                    if (\in_array($registration->stateOfSubscription, $allowedSubscriptionStates, true)) {
-                        continue;
-                    }
-
-                    $onClickAttr = \sprintf("if(window.confirm('Der Anmeldestatus dieser Person hat nicht den Status &laquo;BESTÄTIGT&raquo;. Bist du sicher, dass du den Teilnahmestatus ändern willst?')){%s}else{return false}", $matches[4][$k]);
-                    $strLink = $matches[0][$k];
-
-                    $strLinkNew = str_replace(
-                        'onclick="'.$matches[4][$k].'"',
-                        \sprintf('onclick="%s"', $onClickAttr),
-                        $strLink,
-                    );
-
-                    $buffer = str_replace($strLink, $strLinkNew, $buffer);
-                }
             }
         }
 
