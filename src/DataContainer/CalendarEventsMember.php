@@ -19,7 +19,6 @@ use Contao\BackendTemplate;
 use Contao\CalendarEventsModel;
 use Contao\Controller;
 use Contao\CoreBundle\Csrf\ContaoCsrfTokenManager;
-use Contao\CoreBundle\DataContainer\DataContainerGlobalOperationsBuilder;
 use Contao\CoreBundle\DataContainer\DataContainerOperation;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\CoreBundle\Exception\AccessDeniedException;
@@ -577,60 +576,16 @@ class CalendarEventsMember
         return $template->parse();
     }
 
-    /**
-     * Register the button callbacks of the "backToEventSettings" and "sendEmail" global operations.
-     *
-     * Contao 5.6+ renders the global operations with the DataContainerGlobalOperationsBuilder
-     * and passes a DataContainerOperation object to the button callback (the legacy
-     * signature is deprecated and no longer works in Contao 6). Contao 5.3 only supports
-     * the legacy signature.
-     */
-    #[AsCallback(table: 'tl_calendar_events_member', target: 'config.onload', priority: 100)]
-    public function registerGlobalOperationButtonCallbacks(): void
-    {
-        $modern = class_exists(DataContainerGlobalOperationsBuilder::class);
-        $globalOperations = &$GLOBALS['TL_DCA'][self::TABLE]['list']['global_operations'];
-
-        // Do not recreate operations that have been removed by another onload callback
-        if (isset($globalOperations['backToEventSettings'])) {
-            $globalOperations['backToEventSettings']['button_callback'] = [self::class, $modern ? 'backToEventSettingsButton' : 'legacyBackToEventSettingsButton'];
-        }
-
-        if (isset($globalOperations['sendEmail'])) {
-            $globalOperations['sendEmail']['button_callback'] = [self::class, $modern ? 'sendEmailButton' : 'legacySendEmailButton'];
-        }
-    }
-
-    /**
-     * Contao 5.6+.
-     */
+    #[AsCallback(table: 'tl_calendar_events_member', target: 'list.global_operations.backToEventSettings.button', priority: 100)]
     public function backToEventSettingsButton(DataContainerOperation $operation): void
     {
         $operation->setUrl($this->getBackToEventSettingsUrl());
     }
 
-    /**
-     * Contao 5.6+.
-     */
+    #[AsCallback(table: 'tl_calendar_events_member', target: 'list.global_operations.sendEmail.button', priority: 100)]
     public function sendEmailButton(DataContainerOperation $operation): void
     {
         $operation->setUrl($this->getSendEmailUrl());
-    }
-
-    /**
-     * Contao 5.3 (legacy button callback signature).
-     */
-    public function legacyBackToEventSettingsButton(string|null $href, string $label, string $title, string|null $class, string $attributes, string $table): string
-    {
-        return $this->renderGlobalOperation($this->getBackToEventSettingsUrl(), $label, $title, (string) $class, $attributes);
-    }
-
-    /**
-     * Contao 5.3 (legacy button callback signature).
-     */
-    public function legacySendEmailButton(string|null $href, string $label, string $title, string|null $class, string $attributes, string $table): string
-    {
-        return $this->renderGlobalOperation($this->getSendEmailUrl(), $label, $title, (string) $class, $attributes);
     }
 
     #[AsCallback(table: 'tl_calendar_events_member', target: 'edit.buttons', priority: 100)]
@@ -666,16 +621,6 @@ class CalendarEventsMember
         $href = $this->urlParser->addQueryString('back='.rawurlencode($request->getRequestUri()), $href);
 
         return $this->uriSigner->sign($href);
-    }
-
-    /**
-     * Contao 5.3 (legacy button callback signature).
-     */
-    private function renderGlobalOperation(string $href, string $label, string $title, string $class, string $attributes): string
-    {
-        $href = $this->stringUtil->ampersand($href);
-
-        return \sprintf(' <a href="%s" class="%s" title="%s" %s>%s</a>', $this->stringUtil->specialcharsUrl($href), $this->stringUtil->specialchars($class), $this->stringUtil->specialchars($title), $attributes, $label);
     }
 
     /**

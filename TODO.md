@@ -9,7 +9,7 @@ Contao 5.6 deprecated und funktioniert in Contao 6 nicht mehr.
 
 ### Button-Callbacks
 
-- [ ] **sac-event-tool-bundle** – `src/DataContainer/CalendarEventsMember.php`
+- [x] **sac-event-tool-bundle** – `src/DataContainer/CalendarEventsMember.php`
   - `config.onload`-Callback `registerGlobalOperationButtonCallbacks()` entfernen.
   - `legacyBackToEventSettingsButton()`, `legacySendEmailButton()` und `renderGlobalOperation()` entfernen.
   - `backToEventSettingsButton()` und `sendEmailButton()` wieder direkt per
