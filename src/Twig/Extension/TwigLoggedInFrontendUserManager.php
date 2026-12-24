@@ -75,7 +75,7 @@ class TwigLoggedInFrontendUserManager
     /**
      * Checks if the current user has an associated backend account.
      *
-     *  Inside your Twig template: {% if has_backend_account %}<a href="/contao">Backend</a>{% endif %}
+     *  Inside your Twig template: {% if has_backend_account %}<a href="{{ path('contao_backend') }}">Backend</a>{% endif %}
      *
      * @return bool true if a backend account exists, false otherwise
      */
