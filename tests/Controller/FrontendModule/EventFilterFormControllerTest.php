@@ -317,6 +317,30 @@ class EventFilterFormControllerTest extends TestCase
         $this->assertSame('https://localhost/test?dateEnd=2025-12-31&dateStart=2025-01-01&year=2025', $sanitizedUrl);
     }
 
+    public function testSanitizeUrlKeepsThePortOfAValidUrl(): void
+    {
+        $request = Request::create('https://127.0.0.1:8000/test', 'GET', ['getUpcoming' => '1']);
+
+        $this->urlParserMock->expects($this->never())->method('addQueryString');
+        $this->urlParserMock->expects($this->never())->method('removeQueryString');
+
+        $sanitizedUrl = $this->invokeSanitizeUrl($request);
+
+        $this->assertSame('https://127.0.0.1:8000/test?getUpcoming=1', $sanitizedUrl);
+
+        // A valid url must not be counted as fixed, otherwise the visitor is redirected.
+        $this->assertSame(0, (new \ReflectionProperty(EventFilterFormController::class, 'urlFixCount'))->getValue($this->controller));
+    }
+
+    public function testSanitizeUrlKeepsThePortWhenSortingTheParameters(): void
+    {
+        $request = Request::create('https://127.0.0.1:8000/test', 'GET', ['year' => '2025', 'dateStart' => '2025-01-01', 'dateEnd' => '2025-12-31']);
+
+        $sanitizedUrl = $this->invokeSanitizeUrl($request);
+
+        $this->assertSame('https://127.0.0.1:8000/test?dateEnd=2025-12-31&dateStart=2025-01-01&year=2025', $sanitizedUrl);
+    }
+
     private function invokeSanitizeUrl(Request $request): string
     {
         // Since PHP 8.1 protected members are reflection-accessible without setAccessible().

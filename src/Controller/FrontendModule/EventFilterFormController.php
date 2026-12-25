@@ -218,7 +218,11 @@ class EventFilterFormController extends AbstractFrontendModuleController
         $host = $parsedUrl['host'] ?? '';
         $path = $parsedUrl['path'] ?? '';
 
-        return \sprintf('%s://%s%s?%s', $scheme, $host, $path, $sortedQueryString);
+        // Keep the port (e.g. https://127.0.0.1:8000 on a local server), otherwise the
+        // url differs from the current one and the visitor is redirected to a wrong host.
+        $port = isset($parsedUrl['port']) ? ':'.$parsedUrl['port'] : '';
+
+        return \sprintf('%s://%s%s%s?%s', $scheme, $host, $port, $path, $sortedQueryString);
     }
 
     /**
