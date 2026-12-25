@@ -130,26 +130,29 @@ class NotifyEventRegistrationStateController
      */
     private function initialize(): void
     {
+        // The messages of this controller are read from the language file.
+        $this->controller->loadLanguageFile('default');
+
         $request = $this->requestStack->getCurrentRequest();
 
         $id = $request->query->get('id');
 
         if (!$this->uriSigner->checkRequest($request)) {
-            $this->message->addError('Zugriff verweigert.');
+            $this->message->addError($this->translator->trans('ERR.evt_ners_accessDenied', [], 'contao_default'));
             $this->controller->redirect($this->getErrorUri());
         }
 
         $this->registration = $this->calendarEventsMember->findById($id);
 
         if (null === $this->registration) {
-            $this->message->addError('Es wurde keine gültige Event-Registrierung gefunden.');
+            $this->message->addError($this->translator->trans('ERR.evt_ners_registrationNotFound', [], 'contao_default'));
             $this->controller->redirect($this->getErrorUri());
         }
 
         $this->event = $this->calendarEvents->findById($this->registration->pid);
 
         if (null === $this->event) {
-            $this->message->addError('Es wurde kein zur Registrierung gehörender Event gefunden.');
+            $this->message->addError($this->translator->trans('ERR.evt_ners_eventNotFound', [], 'contao_default'));
             $this->controller->redirect($this->getErrorUri());
         }
 
@@ -168,7 +171,7 @@ class NotifyEventRegistrationStateController
         $this->action = $request->query->get('action', null);
 
         if (empty($this->action) || !\in_array($this->action, EventSubscriptionState::ALL, true) || null === ($this->configuration = $this->getActionConfig($this->action))) {
-            $this->message->addError(\sprintf('Ungültiger Query-Parameter "action" => "%s".', (string) $this->action));
+            $this->message->addError($this->translator->trans('ERR.evt_ners_invalidAction', [(string) $this->action], 'contao_default'));
             $this->controller->redirect($this->getErrorUri());
         }
     }
@@ -180,28 +183,28 @@ class NotifyEventRegistrationStateController
                 'formId' => EventSubscriptionState::SUBSCRIPTION_ACCEPTED.'_form',
                 'headline' => 'Anmeldeanfrage bestätigen',
                 'stateOfSubscription' => EventSubscriptionState::SUBSCRIPTION_ACCEPTED,
-                'backendMessage' => 'Die Anmeldeanfrage wurde erfolgreich bestätigt und die Person wurde darüber per E-Mail in Kenntnis gesetzt.',
+                'backendMessage' => $this->translator->trans('MSC.evt_ners_registrationAccepted', [], 'contao_default'),
                 'templatePath' => $this->sacevtEventRegistrationConfigEmailAcceptTemplPath,
             ],
             EventSubscriptionState::USER_HAS_UNSUBSCRIBED => [
                 'formId' => EventSubscriptionState::USER_HAS_UNSUBSCRIBED.'_form',
                 'headline' => 'Anmeldeanfrage zurückziehen',
                 'stateOfSubscription' => EventSubscriptionState::USER_HAS_UNSUBSCRIBED,
-                'backendMessage' => 'Die Anmeldeanfrage wurde von der teilnehmenden Person zurückgezogen, und sie wurde entsprechend per E‑Mail benachrichtigt.',
+                'backendMessage' => $this->translator->trans('MSC.evt_ners_registrationUnsubscribed', [], 'contao_default'),
                 'templatePath' => $this->sacevtEventRegistrationConfigEmailCancelTemplPath,
             ],
             EventSubscriptionState::SUBSCRIPTION_REFUSED => [
                 'formId' => EventSubscriptionState::SUBSCRIPTION_REFUSED.'_form',
                 'headline' => 'Anmeldeanfrage ablehnen',
                 'stateOfSubscription' => EventSubscriptionState::SUBSCRIPTION_REFUSED,
-                'backendMessage' => 'Die Anmeldeanfrage wurde abgelehnt und die Person wurde darüber per E-Mail in Kenntnis gesetzt.',
+                'backendMessage' => $this->translator->trans('MSC.evt_ners_registrationRefused', [], 'contao_default'),
                 'templatePath' => $this->sacevtEventRegistrationConfigEmailRefuseTemplPath,
             ],
             EventSubscriptionState::SUBSCRIPTION_ON_WAITING_LIST => [
                 'formId' => EventSubscriptionState::SUBSCRIPTION_ON_WAITING_LIST.'_form',
                 'headline' => 'Anmeldestatus auf "Warteliste" ändern',
                 'stateOfSubscription' => EventSubscriptionState::SUBSCRIPTION_ON_WAITING_LIST,
-                'backendMessage' => 'Der Status dieser Registrierung wurde erfolgreich „auf Warteliste“ gesetzt, und die Person wurde per E‑Mail darüber informiert.',
+                'backendMessage' => $this->translator->trans('MSC.evt_ners_registrationOnWaitingList', [], 'contao_default'),
                 'templatePath' => $this->sacevtEventRegistrationConfigEmailWaitinglistTemplPath,
             ],
         ];
@@ -330,20 +333,12 @@ class NotifyEventRegistrationStateController
             && !$this->registration->allowMultiSignUp
             && $this->calendarEventsUtil->areBookingDatesOccupied($this->event, $objMember)
         ) {
-            $this->message->addError(
-                'Es ist ein Fehler aufgetreten. '.
-                'Der Teilnehmer kann nicht angemeldet werden, weil er zur selben Zeit bereits an einem anderen Event bestätigt wurde. '.
-                'Wenn Sie die Anmeldeanfrage trotzdem bestätigen möchten, so wählen Sie die Option "Mehrfachbuchung zulassen" aus.',
-            );
+            $this->message->addError($this->translator->trans('ERR.evt_ners_bookingDatesOccupied', [], 'contao_default'));
         } elseif (
             EventSubscriptionState::SUBSCRIPTION_ACCEPTED === $this->action
             && !$this->calendarEventsMember->canAcceptSubscription($this->registration, $this->event)
         ) {
-            $this->message->addError(
-                'Es ist ein Fehler aufgetreten. '.
-                'Da die maximale Teilnehmerzahl bereits erreicht ist, '.
-                'kann für den Teilnehmer die Teilnahme am Event nicht bestätigt werden.',
-            );
+            $this->message->addError($this->translator->trans('ERR.evt_ners_maxParticipantsReached', [], 'contao_default'));
         } elseif ($this->validator->isEmail($this->registration->email)) {
             try {
                 // Send email notification
@@ -378,10 +373,7 @@ class NotifyEventRegistrationStateController
         }
 
         if ($hasError) {
-            $this->message->addError(
-                'Es ist ein Fehler aufgetreten. '.
-                'Überprüfen Sie die E-Mail-Adressen. Dem Teilnehmer konnte keine E-Mail versandt werden.',
-            );
+            $this->message->addError($this->translator->trans('ERR.evt_ners_sendNotificationFailed', [], 'contao_default'));
 
             return false;
         }

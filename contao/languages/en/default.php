@@ -262,6 +262,19 @@ $GLOBALS['TL_LANG']['MSC']['evt_strn_multiFormSubmitWarning'] = 'Sie haben diese
 $GLOBALS['TL_LANG']['ERR']['evt_strn_ibanNotFound'] = 'Bevor ein Vergütungsformular erstellt werden kann, muss der Tour-Rapport vollständig ausgefüllt worden sein.';
 $GLOBALS['TL_LANG']['MSC']['evt_strn_ibanWasTakenFromUserDb'] = 'Die IBAN Nummer für "%s" wurde aus der Benutzerdatenbank übernommen. Falls die IBAN nicht stimmt, muss diese zuerst unter "Profil" berichtigt werden!';
 
+// Notify event registration state module
+$GLOBALS['TL_LANG']['MSC']['evt_ners_registrationAccepted'] = 'Die Anmeldeanfrage wurde erfolgreich bestätigt und die Person wurde darüber per E-Mail in Kenntnis gesetzt.';
+$GLOBALS['TL_LANG']['MSC']['evt_ners_registrationRefused'] = 'Die Anmeldeanfrage wurde abgelehnt und die Person wurde darüber per E-Mail in Kenntnis gesetzt.';
+$GLOBALS['TL_LANG']['MSC']['evt_ners_registrationOnWaitingList'] = 'Der Status dieser Registrierung wurde erfolgreich „auf Warteliste“ gesetzt, und die Person wurde per E‑Mail darüber informiert.';
+$GLOBALS['TL_LANG']['MSC']['evt_ners_registrationUnsubscribed'] = 'Die Anmeldeanfrage wurde von der teilnehmenden Person zurückgezogen, und sie wurde entsprechend per E‑Mail benachrichtigt.';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_accessDenied'] = 'Zugriff verweigert.';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_registrationNotFound'] = 'Es wurde keine gültige Event-Registrierung gefunden.';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_eventNotFound'] = 'Es wurde kein zur Registrierung gehörender Event gefunden.';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_invalidAction'] = 'Ungültiger Query-Parameter "action" => "%s".';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_bookingDatesOccupied'] = 'Es ist ein Fehler aufgetreten. Der Teilnehmer kann nicht angemeldet werden, weil er zur selben Zeit bereits an einem anderen Event bestätigt wurde. Wenn Sie die Anmeldeanfrage trotzdem bestätigen möchten, so wählen Sie die Option "Mehrfachbuchung zulassen" aus.';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_maxParticipantsReached'] = 'Es ist ein Fehler aufgetreten. Da die maximale Teilnehmerzahl bereits erreicht ist, kann für den Teilnehmer die Teilnahme am Event nicht bestätigt werden.';
+$GLOBALS['TL_LANG']['ERR']['evt_ners_sendNotificationFailed'] = 'Es ist ein Fehler aufgetreten. Überprüfen Sie die E-Mail-Adressen. Dem Teilnehmer konnte keine E-Mail versandt werden.';
+
 // Booking states/Subscription states
 $GLOBALS['TL_LANG']['MSC'][EventSubscriptionState::SUBSCRIPTION_NOT_CONFIRMED] = 'Anmeldeanfrage unbeantwortet';
 $GLOBALS['TL_LANG']['MSC'][EventSubscriptionState::SUBSCRIPTION_ACCEPTED] = 'Anmeldeanfrage bestätigt';
