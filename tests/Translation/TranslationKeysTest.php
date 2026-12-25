@@ -33,6 +33,10 @@ class TranslationKeysTest extends ContaoTestCase
      * Keys of the Contao core and of other bundles.
      */
     private const array FOREIGN_KEYS = [
+        'DCA.pasteafter.1',
+        'MSC.backBT',
+        'MSC.backBTTitle',
+        'MSC.save',
     ];
 
     private array|null $backupLang = null;
