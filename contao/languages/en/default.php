@@ -284,7 +284,6 @@ $GLOBALS['TL_LANG']['ERR']['evt_erlp_releaseLevelNotFound'] = 'No ReleaseLevelMo
 
 // Member dashboard (frontend)
 $GLOBALS['TL_LANG']['MSC']['evt_mdb_noValidEmailAddress'] = 'Leider wurde für dieses Konto in der Datenbank keine gültige E-Mail-Adresse gefunden. Daher stehen einige Funktionen nur eingeschränkt zur Verfügung. Bitte hinterlege auf der Internetseite des Zentralverbands deine E-Mail-Adresse.';
-$GLOBALS['TL_LANG']['MSC']['evt_mdb_noEmailAddress'] = 'Leider wurde für dieses Konto in der Datenbank keine E-Mail-Adresse gefunden. Daher stehen einige Funktionen nur eingeschränkt zur Verfügung. Bitte hinterlegen Sie auf der Internetseite des Zentralverbands Ihre E-Mail-Adresse.';
 
 // Member profile deletion
 $GLOBALS['TL_LANG']['ERR']['evt_mpd_memberIsOnBookingList'] = 'Dein Profil kann nicht gelöscht werden, weil du beim Event "%s [%s]" vom %s auf der Buchungsliste stehst. Bitte melde dich zuerst vom Event ab oder nimm gegebenenfalls mit dem Leiter Kontakt auf.';

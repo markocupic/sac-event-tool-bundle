@@ -107,7 +107,7 @@ class MemberDashboardPastEventsController extends AbstractFrontendModuleControll
         $controllerAdapter->loadLanguageFile('default');
 
         if (empty($this->user->email) || !$validatorAdapter->isEmail($this->user->email)) {
-            $messageAdapter->addInfo($this->translator->trans('MSC.evt_mdb_noEmailAddress', [], 'contao_default'));
+            $messageAdapter->addInfo($this->translator->trans('MSC.evt_mdb_noValidEmailAddress', [], 'contao_default'));
         }
 
         // Add messages to the template
