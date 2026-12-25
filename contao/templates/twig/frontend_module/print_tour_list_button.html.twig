@@ -92,7 +92,8 @@
 
                             // Remove offset, limit and fields from param string
                             const strParams = TourListUtil.removeParam(url, ['offset', 'limit', 'fields', 'fields[]']);
-                            const href1 = window.location.protocol + '//' + window.location.hostname + '/eventApi/events?' + strParams;
+                            // location.origin includes the port (e.g. https://127.0.0.1:8000 on a local server)
+                            const href1 = window.location.origin + '/eventApi/events?' + strParams;
 
                             // Get the event IDS without limit and offset from the server!
                             const response = await fetch(href1);
