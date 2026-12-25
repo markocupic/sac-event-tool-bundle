@@ -29,6 +29,7 @@ use Markocupic\SacEventToolBundle\Download\BinaryFileDownload;
 use Markocupic\SacEventToolBundle\Model\CalendarEventsMemberModel;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class EventRegistrationListGeneratorDocx
 {
@@ -45,6 +46,7 @@ class EventRegistrationListGeneratorDocx
         private readonly Event $eventHelper,
         private readonly EventMember $eventMemberHelper,
         private readonly ConvertFile $convertFile,
+        private readonly TranslatorInterface $translator,
         private readonly string $sacevtTempDir,
         private readonly string $projectDir,
         private readonly string $sacevtEventTemplateMemberList,
@@ -75,7 +77,8 @@ class EventRegistrationListGeneratorDocx
 
         if (null === $objEventMember) {
             // Send error message if there are no members assigned to the event
-            $this->messageAdapter->addError('Bitte überprüfe die Teilnehmerliste. Es wurden keine Teilnehmer gefunden, deren Teilname bestätigt ist.');
+            $this->controllerAdapter->loadLanguageFile('default');
+            $this->messageAdapter->addError($this->translator->trans('ERR.evt_erl_noConfirmedParticipants', [], 'contao_default'));
             $this->controllerAdapter->redirect(System::getReferer());
         }
 

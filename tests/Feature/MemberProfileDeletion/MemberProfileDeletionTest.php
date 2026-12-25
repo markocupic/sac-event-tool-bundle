@@ -16,6 +16,7 @@ namespace Markocupic\SacEventToolBundle\Tests\Feature\MemberProfileDeletion;
 
 use Contao\CalendarEventsModel;
 use Contao\Config;
+use Contao\Controller;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\Date;
 use Contao\MemberModel;
@@ -28,6 +29,7 @@ use Markocupic\SacEventToolBundle\Feature\MemberProfileDeletion\EventRegistratio
 use Markocupic\SacEventToolBundle\Feature\MemberProfileDeletion\MemberProfileDeletion;
 use Markocupic\SacEventToolBundle\Model\CalendarEventsMemberModel;
 use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class MemberProfileDeletionTest extends ContaoTestCase
 {
@@ -269,6 +271,7 @@ final class MemberProfileDeletionTest extends ContaoTestCase
             MemberModel::class => $memberAdapter,
             CalendarEventsMemberModel::class => $registrationAdapter,
             Message::class => $messageAdapter,
+            Controller::class => $this->mockAdapter(['loadLanguageFile']),
             Date::class => $dateAdapter,
             Config::class => $configAdapter,
         ]);
@@ -293,8 +296,23 @@ final class MemberProfileDeletionTest extends ContaoTestCase
             $connection,
             $this->anonymizer,
             $this->remover,
+            $this->mockTranslator(),
             sys_get_temp_dir().'/'.uniqid('no_project_', true),
             'files/avatars',
         );
+    }
+
+    /**
+     * Returns the translation key followed by the parameters.
+     */
+    private function mockTranslator(): TranslatorInterface
+    {
+        $translator = $this->createMock(TranslatorInterface::class);
+        $translator
+            ->method('trans')
+            ->willReturnCallback(static fn (string $id, array $params = []): string => $id.' '.implode(' ', $params))
+        ;
+
+        return $translator;
     }
 }

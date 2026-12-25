@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Markocupic\SacEventToolBundle\Feature\MemberProfileDeletion;
 
 use Contao\Config;
+use Contao\Controller;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\Date;
@@ -27,6 +28,7 @@ use Markocupic\SacEventToolBundle\Config\Log;
 use Markocupic\SacEventToolBundle\Model\CalendarEventsMemberModel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Path;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Deletes the profile of a member (tl_member):
@@ -46,6 +48,7 @@ class MemberProfileDeletion
         private readonly Connection $connection,
         private readonly EventRegistrationAnonymizer $eventRegistrationAnonymizer,
         private readonly EventRegistrationRemover $eventRegistrationRemover,
+        private readonly TranslatorInterface $translator,
         private readonly string $projectDir,
         private readonly string $sacevtUserFrontendAvatarDir,
         private readonly LoggerInterface|null $contaoGeneralLogger = null,
@@ -196,11 +199,17 @@ class MemberProfileDeletion
 
             $event = $upcomingEvent['eventModel'];
 
-            $errors[] = \sprintf(
-                'Dein Profil kann nicht gelöscht werden, weil du beim Event "%s [%s]" vom %s auf der Buchungsliste stehst. Bitte melde dich zuerst vom Event ab oder nimm gegebenenfalls mit dem Leiter Kontakt auf.',
-                $event->title,
-                $registration->stateOfSubscription,
-                $this->framework->getAdapter(Date::class)->parse($this->framework->getAdapter(Config::class)->get('dateFormat'), $event->startDate),
+            // The messages are read from the language file.
+            $this->framework->getAdapter(Controller::class)->loadLanguageFile('default');
+
+            $errors[] = $this->translator->trans(
+                'ERR.evt_mpd_memberIsOnBookingList',
+                [
+                    $event->title,
+                    $registration->stateOfSubscription,
+                    $this->framework->getAdapter(Date::class)->parse($this->framework->getAdapter(Config::class)->get('dateFormat'), $event->startDate),
+                ],
+                'contao_default',
             );
         }
 

@@ -15,8 +15,10 @@ declare(strict_types=1);
 namespace Markocupic\SacEventToolBundle\Model;
 
 use Contao\CalendarEventsModel;
+use Contao\Controller;
 use Contao\Message;
 use Contao\Model;
+use Contao\System;
 
 /**
  * @method static findByPid(int|mixed|null $id)
@@ -73,7 +75,7 @@ class EventReleaseLevelPolicyModel extends Model
         }
 
         if (null === $objEventReleaseLevelPolicyPackageModel) {
-            Message::addError('Datarecord tl_event_release_level_policy_package with ID '.$objEventType->levelAccessPermissionPackage.' not found. Error in '.__METHOD__.' Line: '.__LINE__);
+            Message::addError(self::translate('ERR.evt_erlp_policyPackageNotFound', [$objEventType->levelAccessPermissionPackage, __METHOD__, __LINE__]));
 
             return null;
         }
@@ -85,7 +87,7 @@ class EventReleaseLevelPolicyModel extends Model
         $objReleaseLevelModel = static::findOneBy(['tl_event_release_level_policy.pid=?'], [$objEventReleaseLevelPolicyPackageModel->id], $options);
 
         if (null === $objReleaseLevelModel) {
-            Message::addError('No ReleaseLevelModel found for tl_calendar_events with ID '.$objEvent->id.'. Error in '.__METHOD__.' Line: '.__LINE__);
+            Message::addError(self::translate('ERR.evt_erlp_releaseLevelNotFound', [$objEvent->id, __METHOD__, __LINE__]));
 
             return null;
         }
@@ -112,7 +114,7 @@ class EventReleaseLevelPolicyModel extends Model
         }
 
         if (null === $objEventReleaseLevelPolicyPackageModel) {
-            Message::addError('Datarecord tl_event_release_level_policy_package with ID '.$objEventType->levelAccessPermissionPackage.' not found. Error in '.__METHOD__.' Line: '.__LINE__);
+            Message::addError(self::translate('ERR.evt_erlp_policyPackageNotFound', [$objEventType->levelAccessPermissionPackage, __METHOD__, __LINE__]));
 
             return null;
         }
@@ -124,7 +126,7 @@ class EventReleaseLevelPolicyModel extends Model
         $objReleaseLevelModel = static::findOneBy(['tl_event_release_level_policy.pid=?'], [$objEventReleaseLevelPolicyPackageModel->id], $options);
 
         if (null === $objReleaseLevelModel) {
-            Message::addError('No ReleaseLevelModel found for tl_calendar_events with ID '.$objEvent->id.'. Error in '.__METHOD__.' Line: '.__LINE__);
+            Message::addError(self::translate('ERR.evt_erlp_releaseLevelNotFound', [$objEvent->id, __METHOD__, __LINE__]));
 
             return null;
         }
@@ -200,5 +202,15 @@ class EventReleaseLevelPolicyModel extends Model
         $arrVars = [$event->eventReleaseLevel];
 
         return static::findOneBy($arrColumns, $arrVars, []);
+    }
+
+    /**
+     * Translate a message of this model. The language file is loaded first.
+     */
+    private static function translate(string $key, array $params = []): string
+    {
+        Controller::loadLanguageFile('default');
+
+        return System::getContainer()->get('translator')->trans($key, $params, 'contao_default');
     }
 }

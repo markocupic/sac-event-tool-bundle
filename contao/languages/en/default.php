@@ -275,6 +275,20 @@ $GLOBALS['TL_LANG']['ERR']['evt_ners_bookingDatesOccupied'] = 'Es ist ein Fehler
 $GLOBALS['TL_LANG']['ERR']['evt_ners_maxParticipantsReached'] = 'Es ist ein Fehler aufgetreten. Da die maximale Teilnehmerzahl bereits erreicht ist, kann für den Teilnehmer die Teilnahme am Event nicht bestätigt werden.';
 $GLOBALS['TL_LANG']['ERR']['evt_ners_sendNotificationFailed'] = 'Es ist ein Fehler aufgetreten. Überprüfen Sie die E-Mail-Adressen. Dem Teilnehmer konnte keine E-Mail versandt werden.';
 
+// Event registration list (download as docx or pdf)
+$GLOBALS['TL_LANG']['ERR']['evt_erl_noConfirmedParticipants'] = 'Bitte überprüfe die Teilnehmerliste. Es wurden keine Teilnehmer gefunden, deren Teilname bestätigt ist.';
+
+// Event release level policy
+$GLOBALS['TL_LANG']['ERR']['evt_erlp_policyPackageNotFound'] = 'Datarecord tl_event_release_level_policy_package with ID %s not found. Error in %s Line: %s';
+$GLOBALS['TL_LANG']['ERR']['evt_erlp_releaseLevelNotFound'] = 'No ReleaseLevelModel found for tl_calendar_events with ID %s. Error in %s Line: %s';
+
+// Member dashboard (frontend)
+$GLOBALS['TL_LANG']['MSC']['evt_mdb_noValidEmailAddress'] = 'Leider wurde für dieses Konto in der Datenbank keine gültige E-Mail-Adresse gefunden. Daher stehen einige Funktionen nur eingeschränkt zur Verfügung. Bitte hinterlege auf der Internetseite des Zentralverbands deine E-Mail-Adresse.';
+$GLOBALS['TL_LANG']['MSC']['evt_mdb_noEmailAddress'] = 'Leider wurde für dieses Konto in der Datenbank keine E-Mail-Adresse gefunden. Daher stehen einige Funktionen nur eingeschränkt zur Verfügung. Bitte hinterlegen Sie auf der Internetseite des Zentralverbands Ihre E-Mail-Adresse.';
+
+// Member profile deletion
+$GLOBALS['TL_LANG']['ERR']['evt_mpd_memberIsOnBookingList'] = 'Dein Profil kann nicht gelöscht werden, weil du beim Event "%s [%s]" vom %s auf der Buchungsliste stehst. Bitte melde dich zuerst vom Event ab oder nimm gegebenenfalls mit dem Leiter Kontakt auf.';
+
 // Booking states/Subscription states
 $GLOBALS['TL_LANG']['MSC'][EventSubscriptionState::SUBSCRIPTION_NOT_CONFIRMED] = 'Anmeldeanfrage unbeantwortet';
 $GLOBALS['TL_LANG']['MSC'][EventSubscriptionState::SUBSCRIPTION_ACCEPTED] = 'Anmeldeanfrage bestätigt';

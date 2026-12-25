@@ -44,6 +44,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsFrontendModule(MemberDashboardPastEventsController::TYPE, category: 'sac_event_tool_frontend_modules')]
 class MemberDashboardPastEventsController extends AbstractFrontendModuleController
@@ -56,6 +57,7 @@ class MemberDashboardPastEventsController extends AbstractFrontendModuleControll
         private readonly CalendarEventsUtil $calendarEventsUtil,
         private readonly ConvertFile $convertFile,
         private readonly TokenStorageInterface $tokenStorage,
+        private readonly TranslatorInterface $translator,
         private readonly string $projectDir,
         private readonly string $sacevtTempDir,
         private readonly string $sacevtEventTemplateCourseConfirmation,
@@ -102,8 +104,10 @@ class MemberDashboardPastEventsController extends AbstractFrontendModuleControll
         $frontendAdapter = $this->getContaoAdapter(Frontend::class);
 
         // Handle messages
+        $controllerAdapter->loadLanguageFile('default');
+
         if (empty($this->user->email) || !$validatorAdapter->isEmail($this->user->email)) {
-            $messageAdapter->addInfo('Leider wurde für dieses Konto in der Datenbank keine E-Mail-Adresse gefunden. Daher stehen einige Funktionen nur eingeschränkt zur Verfügung. Bitte hinterlegen Sie auf der Internetseite des Zentralverbands Ihre E-Mail-Adresse.');
+            $messageAdapter->addInfo($this->translator->trans('MSC.evt_mdb_noEmailAddress', [], 'contao_default'));
         }
 
         // Add messages to the template

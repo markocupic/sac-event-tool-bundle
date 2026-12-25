@@ -38,6 +38,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 #[AsContentElement(MemberDashboardMyEventRegistrationsController::TYPE, category: 'sac_event_tool_content_elements')]
@@ -60,6 +61,7 @@ class MemberDashboardMyEventRegistrationsController extends AbstractContentEleme
         private readonly ContentUrlGenerator $contentUrlGenerator,
         private readonly ScopeMatcher $scopeMatcher,
         private readonly Security $security,
+        private readonly TranslatorInterface $translator,
         private readonly Environment $twig,
         private readonly UriSigner $uriSigner,
         private readonly UrlParser $urlParser,
@@ -86,6 +88,7 @@ class MemberDashboardMyEventRegistrationsController extends AbstractContentEleme
 
         // Load language
         $this->getContaoAdapter(Controller::class)->loadLanguageFile('tl_calendar_events_member');
+        $this->getContaoAdapter(Controller::class)->loadLanguageFile('default');
 
         // "Load more" request (Turbo Stream): respond with the next past events only
         if ($this->isTurboStreamRequest($request)) {
@@ -96,7 +99,7 @@ class MemberDashboardMyEventRegistrationsController extends AbstractContentEleme
 
         // Handle messages
         if (empty($user->email) || !$this->getContaoAdapter(Validator::class)->isEmail($user->email)) {
-            $this->getContaoAdapter(Message::class)->addInfo('Leider wurde für dieses Konto in der Datenbank keine gültige E-Mail-Adresse gefunden. Daher stehen einige Funktionen nur eingeschränkt zur Verfügung. Bitte hinterlege auf der Internetseite des Zentralverbands deine E-Mail-Adresse.');
+            $this->getContaoAdapter(Message::class)->addInfo($this->translator->trans('MSC.evt_mdb_noValidEmailAddress', [], 'contao_default'));
         }
 
         // Add messages to the template
