@@ -27,6 +27,7 @@ use Markocupic\SacEventToolBundle\Util\CalendarEventsUtil;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Terminal42\NotificationCenterBundle\NotificationCenter;
 use Terminal42\NotificationCenterBundle\Receipt\ReceiptCollection;
@@ -49,6 +50,7 @@ final class NotifyMemberOnEventRegistration
     private ModuleModel|null $moduleModel = null;
 
     public function __construct(
+        private readonly RouterInterface $router,
         private readonly CalendarEventsUtil $calendarEventsUtil,
         private readonly ContaoFramework $framework,
         private readonly ContentUrlGenerator $contentUrlGenerator,
@@ -104,6 +106,7 @@ final class NotifyMemberOnEventRegistration
             'event_id' => $this->eventModel->id,
             'event_link_detail' => $this->contentUrlGenerator->generate($this->eventModel, [], UrlGeneratorInterface::ABSOLUTE_URL),
             'event_title' => $this->eventModel->title,
+            'event_registration_backend_url' => $this->generateEventBackendUrl($this->eventMemberModel->id),
             'instructor_email' => $delegatedInstructor['email'] ?? $instructor->email,
             'instructor_name' => $delegatedInstructor['name'] ?? $instructor->name,
             'participant_ahv_number' => $this->arrData['ahvNumber'] ?? '',
@@ -176,5 +179,19 @@ final class NotifyMemberOnEventRegistration
     private function decodeEntities(array $tokens): array
     {
         return array_map(static fn ($item) => \is_string($item) ? html_entity_decode($item) : $item, $tokens);
+    }
+
+    private function generateEventBackendUrl(int $regId): string
+    {
+        return $this->router->generate(
+            'contao_backend',
+            [
+                'do' => 'calendar',
+                'table' => CalendarEventsMemberModel::getTable(),
+                'id' => $regId,
+                'act' => 'edit',
+            ],
+            UrlGeneratorInterface::ABSOLUTE_URL,
+        );
     }
 }

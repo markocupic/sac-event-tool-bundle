@@ -65,6 +65,7 @@ class EventRegistrationNotificationType implements NotificationTypeInterface
                 'event_title',
                 'event_type',
                 'event_type_translated',
+                'event_registration_backend_url',
                 'event_*',
                 'instructor_email',
                 'instructor_name',
