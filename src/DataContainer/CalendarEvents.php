@@ -969,7 +969,7 @@ class CalendarEvents
 
         if (null !== $currentLevel) {
             $levelText = \sprintf(
-                '<span class="release-level-%d" data-contao--tooltips-target="tooltip" title="Freigabestufe: %s">FS: %s</span> ',
+                '<span class="release-level-%d" data-contao--tooltips-target="tooltip" title="Freigabestufe: %s">FS: %s</span>',
                 $this->stringUtil->specialchars($currentLevel->level),
                 $this->stringUtil->specialchars($currentLevel->title),
                 $currentLevel->level,
