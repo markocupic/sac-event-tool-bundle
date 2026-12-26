@@ -228,6 +228,7 @@ class CalendarEventsMember
         }
 
         $GLOBALS['TL_DCA'][self::TABLE]['fields']['hasParticipated']['eval']['disabled'] = true;
+
         $GLOBALS['TL_DCA'][self::TABLE]['fields']['hasParticipated']['label'] = [
             $GLOBALS['TL_LANG'][self::TABLE]['hasParticipated'][0] ?? 'hasParticipated',
             $denialReason,

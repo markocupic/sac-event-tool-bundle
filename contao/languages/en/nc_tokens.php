@@ -36,6 +36,7 @@ $GLOBALS['TL_LANG']['nc_tokens'][$type]['event_add_iban'] = 'Gibt an, ob beim Ev
 $GLOBALS['TL_LANG']['nc_tokens'][$type]['event_iban'] = 'IBAN für die Einzahlung der Event-Kosten. Leer, wenn keine IBAN hinterlegt ist.';
 $GLOBALS['TL_LANG']['nc_tokens'][$type]['event_ibanBeneficiary'] = 'Zahlungsempfänger (Kontoinhaber) der IBAN. Leer, wenn keine IBAN hinterlegt ist.';
 $GLOBALS['TL_LANG']['nc_tokens'][$type]['event_link_detail'] = 'Absoluter Link zur Event-Detailseite.';
+$GLOBALS['TL_LANG']['nc_tokens'][$type]['event_registration_backend_url'] = 'Absoluter Link zur Anmeldeanfrage im Backend.';
 $GLOBALS['TL_LANG']['nc_tokens'][$type]['event_*'] = 'Weitere Event-Felder.';
 
 // Instructor

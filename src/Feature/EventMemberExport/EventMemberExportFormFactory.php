@@ -27,9 +27,8 @@ class EventMemberExportFormFactory
 {
     public const string FORM_ID = 'form-event-member-export';
 
-    public function __construct(
-        private readonly ContaoFramework $framework,
-    ) {
+    public function __construct(private readonly ContaoFramework $framework)
+    {
     }
 
     public function create(Request $request, string $method): Form

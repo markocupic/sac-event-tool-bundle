@@ -25,9 +25,8 @@ class UserExportFormFactory
 {
     public const string FORM_ID = 'form-user-export';
 
-    public function __construct(
-        private readonly UserExportHelper $userExportHelper,
-    ) {
+    public function __construct(private readonly UserExportHelper $userExportHelper)
+    {
     }
 
     public function create(Request $request, string $method): Form

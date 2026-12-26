@@ -174,7 +174,7 @@ class CalendarEventsMember
         $registration = $dc->getCurrentRecord() ?? [];
 
         if (!($registration['hasParticipated'] ?? false)) {
-            $event = ($registration['pid'] ?? null) ? $this->calendarEvents->findById($registration['pid']) : null;
+            $event = $registration['pid'] ?? null ? $this->calendarEvents->findById($registration['pid']) : null;
             $denialReason = $this->participationConfirmationGuard->getDenialReason($event);
 
             if (null !== $denialReason) {
